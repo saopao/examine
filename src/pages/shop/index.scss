@@ -1,0 +1,20 @@
+.Shop {
+    position: relative;
+    min-height: 100vh;
+    background: #f7f7f7;
+    .Shop_head {
+        position: sticky;
+        top: 0;
+        left: 0;
+        padding: 20px 20px 0;
+        background: #fff;
+        box-sizing: border-box;
+        z-index: 2;
+        .Shop_head_btns {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            overflow-x: auto;
+        }
+    }
+}
