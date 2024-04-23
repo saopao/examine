@@ -1,9 +1,15 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import postcsspxtoviewport from 'postcss-px-to-viewport'
+import fixReactVirtualized from 'esbuild-plugin-react-virtualized'
 
 export default defineConfig({
     plugins: [react()],
+    optimizeDeps: {
+        esbuildOptions: {
+            plugins: [fixReactVirtualized]
+        }
+    },
     css: {
         postcss: {
             plugins: [

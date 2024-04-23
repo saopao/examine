@@ -1,7 +1,11 @@
 .Shop {
     position: relative;
-    min-height: 100vh;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
     background: #f7f7f7;
+    border: 1px solid red;
+    box-sizing: border-box;
     .Shop_head {
         position: sticky;
         top: 0;
@@ -16,5 +20,10 @@
             width: 100%;
             overflow-x: auto;
         }
+    }
+    .App_list {
+        flex: 1;
+        border: 1px solid blue;
+        box-sizing: border-box;
     }
 }
