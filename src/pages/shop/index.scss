@@ -4,8 +4,6 @@
     display: flex;
     flex-direction: column;
     background: #f7f7f7;
-    border: 1px solid red;
-    box-sizing: border-box;
     .Shop_head {
         position: sticky;
         top: 0;
@@ -21,9 +19,62 @@
             overflow-x: auto;
         }
     }
-    .App_list {
+    .Shop_list {
         flex: 1;
-        border: 1px solid blue;
-        box-sizing: border-box;
+        .Shop_item {
+            position: relative;
+            display: flex;
+            align-items: center;
+            padding: 0 15px;
+            box-sizing: border-box;
+            &::before {
+                position: absolute;
+                bottom: 0;
+                left: 15px;
+                content: '';
+                width: 720px;
+                height: 1px;
+                background: #e3e3e3;
+            }
+            .Shop_box {
+                flex: 1;
+                display: flex;
+                align-items: center;
+                overflow: hidden;
+                .Shop_box_info {
+                    flex: 1;
+                    margin-left: 10px;
+                    overflow: hidden;
+                    .Shop_box_info_title {
+                        margin-bottom: 14px;
+                        display: flex;
+                        align-items: center;
+                        p {
+                            margin-right: 15px;
+                            font-size: 35px;
+                            font-weight: bold;
+                            font-family: '黑体';
+                        }
+                    }
+                    .Shop_box_info_addr {
+                        margin-top: 20px;
+                        font-size: 25px;
+                        font-weight: 300;
+                        font-family: '黑体';
+                        overflow: hidden;
+                        white-space: nowrap;
+                        text-overflow: ellipsis;
+                        width: 100%;
+                        display: inline-block;
+                    }
+                    .adm-tag {
+                        margin-right: 10px;
+                    }
+                }
+            }
+        }
+        .skeleton_box{
+            padding: 0 15px;
+        }
     }
 }
