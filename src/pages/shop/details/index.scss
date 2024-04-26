@@ -1,0 +1,20 @@
+.ShopDetails {
+    min-height: 100vh;
+    background: #fafbfc;
+    .swiper {
+        background: #000;
+        .swiper_image {
+            height: 400px;
+        }
+    }
+    .ShopDetails_btns {
+        position: sticky;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 90px;
+        z-index: 2;
+        border: 1px solid #d5d5d5;
+        box-sizing: border-box;
+    }
+}
