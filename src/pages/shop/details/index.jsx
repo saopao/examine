@@ -54,7 +54,7 @@ const Meeting = () => {
                 {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15].map((item) => (
                     <List.Item key={item} description="2024-04-26">
                         <Tag color="danger">不合格</Tag>
-                        <span>检查燃气</span>
+                        <span className='title'>检查燃气</span>
                     </List.Item>
                 ))}
             </List>
