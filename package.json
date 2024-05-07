@@ -12,6 +12,7 @@
   "dependencies": {
     "antd-mobile": "^5.35.0",
     "antd-mobile-icons": "^0.3.0",
+    "dayjs": "^1.11.11",
     "esbuild-plugin-react-virtualized": "^1.0.4",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
