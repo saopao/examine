@@ -1,2 +1,21 @@
-.App {
+.Dropdown_box {
+    padding: 20px;
+    .ShopDetails_types_list {
+        height: 400px;
+        overflow-y: auto;
+    }
+    .ShopDetails_time {
+        padding: 20px 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        p {
+            font-size: 36px;
+            font-weight: bold;
+            color: #1677ff;
+            span {
+                color: #000;
+            }
+        }
+    }
 }

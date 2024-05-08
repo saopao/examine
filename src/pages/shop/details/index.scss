@@ -17,20 +17,23 @@
         border: 1px solid #d5d5d5;
         box-sizing: border-box;
     }
-    .title {
-        margin-left: 10px;
-        font-weight: bold;
-        font-family: '楷体';
+    .ShopDetails_list {
+        display: flex;
+        align-items: center;
+        .title {
+            margin-left: 10px;
+            font-weight: bold;
+            font-family: '楷体';
+        }
+        .adm-tag {
+            margin-right: 10px;
+        }
     }
-}
-.time_box {
-    padding: 20px;
-    p {
-        font-size: 30px;
-        font-weight: bold;
-        color: aqua;
-    }
-    .react-calendar {
-        width: 80vw;
+    .ShopDetails_list_p {
+        font-family: '黑体';
+        color: #000;
+        span {
+            font-weight: 400;
+        }
     }
 }

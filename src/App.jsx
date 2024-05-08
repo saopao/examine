@@ -2,11 +2,12 @@ import { BrowserRouter as Router, Routes, Route, createBrowserRouter, RouterProv
 import Shop from './pages/shop'
 import Meeting from './pages/meeting'
 import ShopDetails from './pages/shop/details'
+import Details from './pages/details'
 import { FloatingBubble } from 'antd-mobile/2x'
 import { AppstoreOutline } from 'antd-mobile-icons'
-import './App.scss'
 import { useState } from 'react'
 import Sidebar from './components/sidebar'
+import './App.scss'
 
 const routes = createBrowserRouter([
     {
@@ -20,6 +21,10 @@ const routes = createBrowserRouter([
     {
         path: 'shop/:shopId',
         element: <ShopDetails />
+    },
+    {
+        path: 'details/:id',
+        element: <Details />
     }
 ])
 const floatingStyle = {

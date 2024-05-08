@@ -1,0 +1,13 @@
+.Details {
+    h3 {
+        font-family: '黑体';
+        color: #000;
+    }
+    .Details_head {
+        display: flex;
+        align-items: center;
+        .adm-tag {
+            margin-right: 10px;
+        }
+    }
+}
