@@ -1,7 +1,9 @@
+/* eslint-disable no-undef */
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import postcsspxtoviewport from 'postcss-px-to-viewport'
 import fixReactVirtualized from 'esbuild-plugin-react-virtualized'
+import path from 'path'
 
 export default defineConfig({
     plugins: [react()],
@@ -26,5 +28,19 @@ export default defineConfig({
             ]
         }
     },
-    server: { host: '0.0.0.0' }
+    server: { host: '0.0.0.0' },
+    // 路径别名的配置
+    resolve: {
+        alias: {
+            '@': path.resolve(__dirname, './src'),
+            '@comp': path.resolve(__dirname, './src/components'),
+            '@assets': path.resolve(__dirname, './src/assets'),
+            '@server': path.resolve(__dirname, './src/server'),
+            '@utils': path.resolve(__dirname, './src/utils'),
+            '@api': path.resolve(__dirname, './src/server/api'),
+            '@store': path.resolve(__dirname, './src/store'),
+            '@pages': path.resolve(__dirname, './src/pages'),
+            '@hooks': path.resolve(__dirname, './src/hooks')
+        }
+    }
 })

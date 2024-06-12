@@ -6,9 +6,14 @@ import './index.scss'
 const avatar = 'https://pzdsoss.pzds.com/user/head/20231017/20231017/7hnxBx'
 const avatarStyle = { '--size': '50px', '--border-radius': '50%' }
 
-const Sidebar = ({ visible, setVisible, routes }) => {
-    const location = useLocation()
+const Sidebar = ({ visible, setVisible }) => {
     const navigate = useNavigate()
+    const location = useLocation()
+    const navItems = [
+        { name: '商店', path: '/' },
+        { name: '会议', path: '/meeting' },
+        { name: '拍照', path: '/photo' }
+    ]
 
     return (
         <Popup position="left" visible={visible} onMaskClick={() => setVisible(false)} onClose={() => setVisible(false)} bodyStyle={{ width: '70vw' }}>
@@ -18,7 +23,7 @@ const Sidebar = ({ visible, setVisible, routes }) => {
                     <p>陈冠希</p>
                 </div>
                 <List>
-                    {routes.map((route) => (
+                    {navItems.map((route) => (
                         <List.Item
                             key={route.path}
                             onClick={() => {

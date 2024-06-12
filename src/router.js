@@ -1,0 +1,27 @@
+import { createBrowserRouter } from 'react-router-dom'
+import { createElement } from 'react'
+import Layout from './pages/Layout/index'
+import Meeting from './pages/Meeting/index'
+import Shop from './pages/Shop/index'
+import Photo from './pages/Photo/index'
+import ShopDetails from './pages/Shop/details'
+import Login from './pages/login'
+
+const router = createBrowserRouter([
+    {
+        path: '/',
+        element: createElement(Layout, {}, null),
+        children: [
+            { index: true, element: createElement(Shop, {}, null) },
+            { path: 'meeting', element: createElement(Meeting, {}, null) },
+            { path: 'photo', element: createElement(Photo, {}, null) },
+            { path: 'shop/:shopId', element: createElement(ShopDetails, {}, null) }
+        ]
+    },
+    {
+        path: '/login',
+        element: createElement(Login, {}, null)
+    }
+])
+
+export default router
