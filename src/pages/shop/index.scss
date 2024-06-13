@@ -9,16 +9,22 @@
         top: 0;
         left: 0;
         width: 100%;
-        padding: 20px;
+        padding: 20px 20px 50px;
         background: #fff;
         box-sizing: border-box;
         z-index: 2;
         display: flex;
         align-items: center;
+        box-shadow: 0 8px 6px -6px #999;
         .Shop_head_box {
             margin-right: 10px;
             flex: 1;
             height: 100%;
+        }
+        .Shop_head_title{
+            position: absolute;
+            bottom: 5px;
+            left: 20px;
         }
     }
     .Shop_list {

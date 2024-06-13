@@ -5,7 +5,7 @@ import { addressOptions } from '../../utils/index'
 import { List as VirtualizedList, AutoSizer } from 'react-virtualized'
 import { useNavigate } from 'react-router-dom'
 import { categories } from '@utils/data'
-import { UnorderedListOutline } from 'antd-mobile-icons'
+import { FilterOutline } from 'antd-mobile-icons'
 
 const rowCount = 100
 const item = {
@@ -96,7 +96,8 @@ const Shop = () => {
                 <div className="Shop_head_box">
                     <SearchBar placeholder="请输入店铺名称" />
                 </div>
-                <UnorderedListOutline fontSize={30} onClick={() => setFilterVisible(true)} />
+                <FilterOutline fontSize={25} onClick={() => setFilterVisible(true)} />
+                <p className='Shop_head_title'>数量：123</p>
             </div>
             <Popup position="top" visible={filterVisible} onMaskClick={closeTypeModal} onClose={closeTypeModal} bodyStyle={typeModalStyle}>
                 <div className="filter_box">
