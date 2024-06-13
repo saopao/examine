@@ -8,15 +8,17 @@
         position: sticky;
         top: 0;
         left: 0;
-        padding: 20px 20px 0;
+        width: 100%;
+        padding: 20px;
         background: #fff;
         box-sizing: border-box;
         z-index: 2;
-        .Shop_head_btns {
-            display: flex;
-            align-items: center;
-            width: 100%;
-            overflow-x: auto;
+        display: flex;
+        align-items: center;
+        .Shop_head_box {
+            margin-right: 10px;
+            flex: 1;
+            height: 100%;
         }
     }
     .Shop_list {
@@ -73,8 +75,68 @@
                 }
             }
         }
-        .skeleton_box{
+        .skeleton_box {
             padding: 0 15px;
+        }
+    }
+}
+.filter_box {
+    .filter_title {
+        margin: 30px 0 20px;
+        font-size: 30px;
+        color: #000;
+    }
+    .filter_list {
+        display: flex;
+        flex-wrap: wrap;
+        p {
+            margin: 15px 20px 0 0;
+            padding: 15px 30px;
+            background: #ececec;
+            color: #5e5e5e;
+            border-radius: 4px;
+        }
+        p.active {
+            color: #1677ff;
+            background: #a9cdff;
+        }
+    }
+    .filter_list2 {
+        display: flex;
+        align-items: center;
+        p {
+            color: #5e5e5e;
+            margin-right: 20px;
+        }
+    }
+    input {
+        font-size: 35px;
+        font-family: '楷体';
+        font-weight: bold;
+    }
+    .type_btn {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: absolute;
+        bottom: 20px;
+        left: 0;
+        width: 100%;
+        height: 90px;
+        padding: 0 40px;
+        box-sizing: border-box;
+        p {
+            line-height: 90px;
+            text-align: center;
+            font-size: 30px;
+            width: 48%;
+            height: 100%;
+            background: #ececec;
+            border-radius: 10px;
+            &:nth-child(2) {
+                color: #fff;
+                background: #1677ff;
+            }
         }
     }
 }

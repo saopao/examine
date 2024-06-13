@@ -14,12 +14,10 @@ const floatingStyle = {
 const Layout = () => {
     const [visible, setVisible] = useState(false)
     return (
-        <div>
-            <header></header>
+        <div className='Layout'>
             <main>
                 <Outlet />
             </main>
-            <footer></footer>
             {/* 悬浮按钮 */}
             <FloatingBubble style={floatingStyle} onClick={() => setVisible(true)}>
                 <AppstoreOutline fontSize={20} />
