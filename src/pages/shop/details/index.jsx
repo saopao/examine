@@ -1,11 +1,47 @@
-import { useState } from 'react'
-import { Swiper, Image, ImageViewer, Tag, Tabs } from 'antd-mobile/2x'
-import { FilterOutline } from 'antd-mobile-icons'
+import { useCallback, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { Swiper, Image, ImageViewer, Tag, SwipeAction, Dialog, Toast, Button, Space, Popup, ImageUploader } from 'antd-mobile/2x'
 import './index.scss'
+
 const avatar = 'https://pzdsoss.pzds.com/user/head/20231017/20231017/7hnxBx'
+const image = 'https://cdn.pixabay.com/photo/2019/06/09/21/54/santorini-4263036_640.jpg'
+const tab = ['检查列表', '图片列表']
+const times = ['2024-12-1', '2024-12-2', '2024-12-3', '2024-12-4']
+const maxCount = 9
 
 const Meeting = () => {
+    const navigate = useNavigate()
+    const location = useLocation()
+
     const [imagesVisible, setImagesVisible] = useState(false)
+
+    const [tabIndex, setTabIndex] = useState(0)
+
+    const [visible, setVisible] = useState(false)
+
+    const [fileList, setFileList] = useState([])
+
+    // 添加
+    const add = useCallback(() => {
+        if (tabIndex) {
+            setVisible(true)
+        } else {
+            navigate(`${location.pathname}/add`)
+        }
+    }, [tabIndex, setVisible, location, navigate])
+
+    // 上传前
+    const beforeUpload = (file) => {
+        console.log(file)
+        setFileList((prev) => [...prev, { url: URL.createObjectURL(file) }])
+        return false
+    }
+
+    // 重置
+    const reset = () => {
+        setVisible(false)
+        setFileList([])
+    }
 
     return (
         <div className="ShopDetails">
@@ -31,7 +67,7 @@ const Meeting = () => {
                     setImagesVisible(false)
                 }}
             />
-            <div className="Shop_info">
+            <div className="ShopDetails_info">
                 <p>
                     单位：<span>华润集团</span>
                 </p>
@@ -49,30 +85,89 @@ const Meeting = () => {
                 </p>
             </div>
             <div className="tab_box">
-                <Tabs>
-                    <Tabs.Tab title="检查列表" key="fruits">
-                        <div className="ShopDetails_list">
-                            {Array(100)
-                                .fill()
-                                .map((_, i) => (
-                                    <div className="ShopDetails_item" key={i}>
-                                        <Tag color="primary">消防</Tag>
-                                        <Tag color="danger">不合格</Tag>
-                                        <p>消防检查</p>
-                                        <span>2024/05/{i + 1}</span>
-                                    </div>
-                                ))}
-                        </div>
-                    </Tabs.Tab>
-                    <Tabs.Tab title="蔬菜" key="vegetables">
-                        西红柿
-                    </Tabs.Tab>
-                </Tabs>
+                {tab.map((e, i) => (
+                    <p className={tabIndex === i ? 'active' : ''} key={i} onClick={() => setTabIndex(i)}>
+                        {e}
+                    </p>
+                ))}
+                <span className={tabIndex ? 'active' : ''}></span>
             </div>
-            {/* <div className="ShopDetails_btns">
-                <p>检查列表（999）</p>
-                <FilterOutline fontSize={25} />
-            </div> */}
+            {tabIndex ? (
+                <div className="ShopDetails_images">
+                    {times.map((e) => (
+                        <div key={e}>
+                            <p>{e}</p>
+                            <div className="ShopDetails_images_list">
+                                <Space wrap justify="start">
+                                    {[1, 2, 3, 4].map((ee) => (
+                                        <SwipeAction
+                                            onAction={({ index }) => {
+                                                console.log(index)
+                                                Dialog.confirm({
+                                                    content: '是否提交申请',
+                                                    onConfirm: async () => {
+                                                        Toast.show({
+                                                            icon: 'success',
+                                                            content: '删除成功',
+                                                            position: 'bottom'
+                                                        })
+                                                    }
+                                                })
+                                            }}
+                                            key={ee}
+                                            rightActions={[
+                                                {
+                                                    key: 'delete',
+                                                    text: '删除',
+                                                    color: 'danger',
+                                                    index: ee
+                                                }
+                                            ]}
+                                        >
+                                            <Image width={110} className="ShopDetails_images_image" fit="contain" src={image} key={ee} />
+                                        </SwipeAction>
+                                    ))}
+                                </Space>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            ) : (
+                <div className="ShopDetails_list">
+                    {Array(100)
+                        .fill()
+                        .map((_, i) => (
+                            <div className="ShopDetails_item" key={i}>
+                                <Tag color="primary">消防</Tag>
+                                <Tag color="danger">不合格</Tag>
+                                <p>消防检查</p>
+                                <span>2024/05/{i + 1}</span>
+                            </div>
+                        ))}
+                </div>
+            )}
+            <div className="ShopDetails_btn">
+                <Button onClick={add} color="primary">
+                    {!tabIndex ? '添加检查记录' : '添加图片'}
+                </Button>
+            </div>
+            <Popup visible={visible} onMaskClick={reset} onClose={reset} bodyStyle={{ height: '60vh' }}>
+                <div className="upload_images">
+                    <ImageUploader
+                        style={{ '--cell-size': '110px' }}
+                        value={fileList}
+                        multiple
+                        beforeUpload={beforeUpload}
+                        maxCount={maxCount}
+                        showUpload={fileList.length < maxCount}
+                        onChange={setFileList}
+                        onCountExceed={(exceed) => {
+                            Toast.show(`最多选择 ${maxCount} 张图片，你多选了 ${exceed} 张`)
+                        }}
+                    />
+                    <Button color="primary">上传图片</Button>
+                </div>
+            </Popup>
         </div>
     )
 }

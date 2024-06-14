@@ -5,7 +5,7 @@ import { AppstoreOutline } from 'antd-mobile-icons'
 import Sidebar from '@comp/sidebar'
 
 const floatingStyle = {
-    '--initial-position-bottom': '15px',
+    '--initial-position-bottom': '10vh',
     '--initial-position-right': '15px',
     '--edge-distance': '15px',
     '--size': '40px'
