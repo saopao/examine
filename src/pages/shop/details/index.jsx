@@ -1,9 +1,9 @@
 import { useCallback, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Swiper, Image, ImageViewer, Tag, SwipeAction, Dialog, Toast, Button, Space, Popup, ImageUploader } from 'antd-mobile/2x'
+import { Swiper, Image, ImageViewer, Tag, SwipeAction, Dialog, Toast, Button, Space, Popup, ImageUploader, Collapse } from 'antd-mobile/2x'
+import { checklist, avatar } from '@utils/data'
 import './index.scss'
 
-const avatar = 'https://pzdsoss.pzds.com/user/head/20231017/20231017/7hnxBx'
 const image = 'https://cdn.pixabay.com/photo/2019/06/09/21/54/santorini-4263036_640.jpg'
 const tab = ['检查列表', '图片列表']
 const times = ['2024-12-1', '2024-12-2', '2024-12-3', '2024-12-4']
@@ -134,16 +134,68 @@ const Meeting = () => {
                 </div>
             ) : (
                 <div className="ShopDetails_list">
-                    {Array(100)
-                        .fill()
-                        .map((_, i) => (
-                            <div className="ShopDetails_item" key={i}>
-                                <Tag color="primary">消防</Tag>
-                                <Tag color="danger">不合格</Tag>
-                                <p>消防检查</p>
-                                <span>2024/05/{i + 1}</span>
-                            </div>
+                    <Collapse accordion>
+                        {checklist.map((item, i) => (
+                            <Collapse.Panel
+                                key={i}
+                                title={
+                                    <div className='ShopDetails_item'>
+                                        <span></span>
+                                        <p>消防检查</p>
+                                        <p>{item.createTime}</p>
+                                    </div>
+                                }
+                            >
+                                <div>
+                                    <Space  direction="vertical">
+                                        <p className="ShopDetails_list_p">
+                                            时间：<span>{item.createTime}</span>
+                                        </p>
+                                        <p className="ShopDetails_list_p">
+                                            单位：<span>京东物流</span>
+                                        </p>
+                                        <p className="ShopDetails_list_p">
+                                            负责人姓名：<span>陈冠希</span>
+                                        </p>
+                                        <p className="ShopDetails_list_p">
+                                            电话：<span>18888888888</span>
+                                        </p>
+                                        <p className="ShopDetails_list_p">
+                                            单位地址：<span>四川省成都市双流区</span>
+                                        </p>
+                                        <p className="ShopDetails_list_p">
+                                            行业类型：<span>{item.industryType}</span>
+                                        </p>
+                                        <p className="ShopDetails_list_p">
+                                            检查类型：<span>{item.inspectionType ? item.inspectionType.join('、') : '无'}</span>
+                                        </p>
+                                        <p className="ShopDetails_list_p">
+                                            检查人员（签名）：<span>{item.inspectorsSign}</span>
+                                        </p>
+                                        <p className="ShopDetails_list_p">
+                                            被检查单位负责人（签名）：<span>{item.principalSign}</span>
+                                        </p>
+                                        <p className="ShopDetails_list_p">经查，存在以下问题：</p>
+                                        <p className="ShopDetails_list_p">
+                                            限时整改时间：<span>{item.rectificationTime || '无'}</span>
+                                        </p>
+                                        {item.question.map((ee, ii) => (
+                                            <div key={ii}>
+                                                <p className="ShopDetails_list_p" style={{ fontWeight: '400', marginBottom: '10px' }}>
+                                                    {ii + 1}.{ee.desc}
+                                                </p>
+                                                <Space wrap>
+                                                    {ee.images.map((e, i) => (
+                                                        <Image src={e} width={100} height={100} fit="fill" key={i} />
+                                                    ))}
+                                                </Space>
+                                            </div>
+                                        ))}
+                                    </Space>
+                                </div>
+                            </Collapse.Panel>
                         ))}
+                    </Collapse>
                 </div>
             )}
             <div className="ShopDetails_btn">

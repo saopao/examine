@@ -178,8 +178,60 @@ export const categories = [
     }
 ]
 
-// 初始化选中状态
-export const initialSelections = Object.keys(categories).reduce((acc, key) => {
-    acc[key] = []
-    return acc
-}, {})
+// 默认图片
+export const avatar = 'https://pzdsoss.pzds.com/user/head/20231017/20231017/7hnxBx'
+
+// 检查数据
+export const checklist = [
+    {
+        createTime: '2024/05/01',
+        // 行业类型
+        industryType: 'IT行业',
+        // 检查类型
+        inspectionType: ['消防', '燃气'],
+        inspectorsSign: '检查员签名',
+        principalSign: '负责人签名',
+        isOk: false,
+        rectificationTime: '7天',
+        remark: '这是一个备注文案1',
+        question: [
+            { desc: '灭火器未放好', images: [avatar] },
+            { desc: '燃气也没放好', images: [avatar, avatar, avatar] },
+            { desc: '通风没有做到位', images: [avatar, avatar] }
+        ]
+    },
+    {
+        createTime: '2024/05/01',
+        // 行业类型
+        industryType: '烟花行业',
+        // 检查类型
+        inspectionType: ['消防', '通风'],
+        inspectorsSign: '检查员签名',
+        principalSign: '负责人签名',
+        isOk: false,
+        rectificationTime: '7天',
+        remark: '这是一个备注文案1',
+        question: [
+            { desc: '灭火器未放好', images: [avatar] },
+            { desc: '燃气也没放好', images: [avatar, avatar, avatar] },
+            { desc: '通风没有做到位', images: [ avatar] }
+        ]
+    },
+    {
+        createTime: '2024/05/01',
+        // 行业类型
+        industryType: 'IT行业',
+        // 检查类型
+        inspectionType: ['消防', '燃气'],
+        inspectorsSign: '检查员签名',
+        principalSign: '负责人签名',
+        isOk: false,
+        rectificationTime: '7天',
+        remark: '这是一个备注文案1',
+        question: [
+            { desc: '灭火器未放好', images: [avatar] },
+            { desc: '燃气也没放好', images: [avatar, avatar] },
+            { desc: '通风没有做到位', images: [avatar, avatar] }
+        ]
+    }
+]
