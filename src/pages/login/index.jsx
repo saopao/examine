@@ -1,12 +1,28 @@
 import { useState } from 'react'
-import { Input, Button } from 'antd-mobile/2x'
+import { Input, Button, Toast } from 'antd-mobile/2x'
+import { login } from '@api'
+import { useNavigate } from 'react-router-dom'
 import './index.scss'
 
 const LoginForm = () => {
-    const [account, setAccount] = useState('')
-    const [pass, setPass] = useState('')
+    const navigate = useNavigate()
+
+    const [account, setAccount] = useState('admin')
+    const [pass, setPass] = useState('e10adc3949ba59abbe56e057f20f883e')
     const submit = () => {
-        console.log(account, pass)
+        login({ phone: account, password: pass }).then(({ success, data, info }) => {
+            if (success) {
+                Toast.show({
+                    content: '登录成功~'
+                })
+                localStorage.setItem('userInfo', JSON.stringify(data))
+                navigate('/')
+            } else {
+                Toast.show({
+                    content: info
+                })
+            }
+        })
     }
     return (
         <div className="Login">

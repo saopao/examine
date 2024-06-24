@@ -147,37 +147,6 @@ export const options = [
     }
 ]
 
-// 定义选项和类别
-export const categories = [
-    {
-        id: 'workType',
-        name: '工作类型',
-        options: [
-            { id: 1, name: '安全' },
-            { id: 2, name: '环保' }
-        ]
-    },
-    {
-        id: 'industryType',
-        name: '行业类型',
-        options: [
-            { id: 1, name: '超市' },
-            { id: 2, name: '水果店' },
-            { id: 3, name: '网吧' },
-            { id: 4, name: '五金店' }
-        ]
-    },
-    {
-        id: 'checkStatus',
-        name: '检查状态',
-        options: [
-            { id: 1, name: '合格' },
-            { id: 2, name: '整改中' },
-            { id: 3, name: '未整改' }
-        ]
-    }
-]
-
 // 默认图片
 export const avatar = 'https://pzdsoss.pzds.com/user/head/20231017/20231017/7hnxBx'
 
