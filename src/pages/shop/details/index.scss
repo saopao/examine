@@ -2,11 +2,9 @@
     min-height: 100vh;
     background: #fafbfc;
     padding-bottom: 100px;
-    .swiper {
+    .details_logo {
+        height: 400px;
         background: #000;
-        .swiper_image {
-            height: 400px;
-        }
     }
     .tab_box {
         position: sticky;
@@ -56,7 +54,15 @@
                 width: 20px;
                 height: 20px;
                 border-radius: 50%;
+            }
+            .green {
                 background: #28a745;
+            }
+            .yellow {
+                background: #ffc107;
+            }
+            .red {
+                background: #dc3545;
             }
             p {
                 font-family: '黑体';
@@ -70,6 +76,8 @@
             }
         }
         .ShopDetails_list_p {
+            display: flex;
+            align-items: center;
             font-family: '黑体';
             color: #000;
             span {

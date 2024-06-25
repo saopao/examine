@@ -1,7 +1,8 @@
-import { useCallback, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
-import { Swiper, Image, ImageViewer, Tag, SwipeAction, Dialog, Toast, Button, Space, Popup, ImageUploader, Collapse } from 'antd-mobile/2x'
-import { checklist, avatar } from '@utils/data'
+import { useCallback, useEffect, useState } from 'react'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
+import { Image, SwipeAction, Dialog, Toast, Button, Space, Popup, ImageUploader, Collapse } from 'antd-mobile/2x'
+import { merchantDetail, merchantImages, uploadFile } from '@api'
+import { uploadFileToOSS } from '@utils/upload'
 import './index.scss'
 
 const image = 'https://cdn.pixabay.com/photo/2019/06/09/21/54/santorini-4263036_640.jpg'
@@ -12,14 +13,24 @@ const maxCount = 9
 const Meeting = () => {
     const navigate = useNavigate()
     const location = useLocation()
-
-    const [imagesVisible, setImagesVisible] = useState(false)
+    const { shopId } = useParams()
 
     const [tabIndex, setTabIndex] = useState(0)
 
     const [visible, setVisible] = useState(false)
 
     const [fileList, setFileList] = useState([])
+
+    const [details, setDetails] = useState({})
+
+    useEffect(() => {
+        merchantDetail({ id: shopId }).then(({ success, data }) => {
+            if (success) {
+                setDetails(data)
+            }
+        })
+        merchantImages({ merchantId: shopId })
+    }, [])
 
     // 添加
     const add = useCallback(() => {
@@ -33,6 +44,10 @@ const Meeting = () => {
     // 上传前
     const beforeUpload = (file) => {
         console.log(file)
+        uploadFileToOSS({ file, backProgress: (p) => console.log(p, '进度') }).then(res => console.log(res))
+        // const formData = new FormData()
+        // formData.append('file', file)
+        // uploadFile({ file: formData })
         setFileList((prev) => [...prev, { url: URL.createObjectURL(file) }])
         return false
     }
@@ -43,45 +58,41 @@ const Meeting = () => {
         setFileList([])
     }
 
+    // 获取class名
+    const getClassName = (text) => {
+        const colorMap = {
+            IN_RECTIFY: 'yellow',
+            NOT_RECTIFY: 'red',
+            PASS: 'green'
+        }
+        return colorMap[text] || ''
+    }
+
     return (
         <div className="ShopDetails">
-            {/* 轮播 */}
-            <Swiper className="swiper">
-                {[1, 2, 3, 4].map((e) => (
-                    <Swiper.Item
-                        key={e}
-                        onClick={() => {
-                            setImagesVisible(true)
-                        }}
-                    >
-                        <Image fit="contain" className="swiper_image" src={avatar} />
-                    </Swiper.Item>
-                ))}
-            </Swiper>
-            {/* 多图浏览 */}
-            <ImageViewer.Multi
-                images={[avatar, avatar, avatar, avatar]}
-                visible={imagesVisible}
-                defaultIndex={0}
-                onClose={() => {
-                    setImagesVisible(false)
-                }}
-            />
+            <Image fit="contain" className="details_logo" src={details.image} />
             <div className="ShopDetails_info">
                 <p>
-                    单位：<span>华润集团</span>
+                    单位：<span>{details.unit}</span>
                 </p>
                 <p>
-                    负责人：<span>陈冠希</span>
+                    负责人：<span>{details.headName}</span>
                 </p>
                 <p>
-                    电话：<span>18888888888</span>
+                    电话：<span>{details.headPhone}</span>
                 </p>
                 <p>
-                    行业类型：<span>通讯</span>
+                    行业类型：<span>{details.trade}</span>
                 </p>
                 <p>
-                    单位地址：<span>四川省成都市双流区</span>
+                    单位地址：
+                    <span>
+                        {details.province}
+                        {details.city}
+                        {details.area}
+                        {details.village}
+                        {details.street}
+                    </span>
                 </p>
             </div>
             <div className="tab_box">
@@ -135,66 +146,77 @@ const Meeting = () => {
             ) : (
                 <div className="ShopDetails_list">
                     <Collapse accordion>
-                        {checklist.map((item, i) => (
-                            <Collapse.Panel
-                                key={i}
-                                title={
-                                    <div className='ShopDetails_item'>
-                                        <span></span>
-                                        <p>消防检查</p>
-                                        <p>{item.createTime}</p>
-                                    </div>
-                                }
-                            >
-                                <div>
-                                    <Space  direction="vertical">
-                                        <p className="ShopDetails_list_p">
-                                            时间：<span>{item.createTime}</span>
-                                        </p>
-                                        <p className="ShopDetails_list_p">
-                                            单位：<span>京东物流</span>
-                                        </p>
-                                        <p className="ShopDetails_list_p">
-                                            负责人姓名：<span>陈冠希</span>
-                                        </p>
-                                        <p className="ShopDetails_list_p">
-                                            电话：<span>18888888888</span>
-                                        </p>
-                                        <p className="ShopDetails_list_p">
-                                            单位地址：<span>四川省成都市双流区</span>
-                                        </p>
-                                        <p className="ShopDetails_list_p">
-                                            行业类型：<span>{item.industryType}</span>
-                                        </p>
-                                        <p className="ShopDetails_list_p">
-                                            检查类型：<span>{item.inspectionType ? item.inspectionType.join('、') : '无'}</span>
-                                        </p>
-                                        <p className="ShopDetails_list_p">
-                                            检查人员（签名）：<span>{item.inspectorsSign}</span>
-                                        </p>
-                                        <p className="ShopDetails_list_p">
-                                            被检查单位负责人（签名）：<span>{item.principalSign}</span>
-                                        </p>
-                                        <p className="ShopDetails_list_p">经查，存在以下问题：</p>
-                                        <p className="ShopDetails_list_p">
-                                            限时整改时间：<span>{item.rectificationTime || '无'}</span>
-                                        </p>
-                                        {item.question.map((ee, ii) => (
-                                            <div key={ii}>
-                                                <p className="ShopDetails_list_p" style={{ fontWeight: '400', marginBottom: '10px' }}>
-                                                    {ii + 1}.{ee.desc}
-                                                </p>
-                                                <Space wrap>
-                                                    {ee.images.map((e, i) => (
-                                                        <Image src={e} width={100} height={100} fit="fill" key={i} />
-                                                    ))}
-                                                </Space>
-                                            </div>
-                                        ))}
-                                    </Space>
-                                </div>
-                            </Collapse.Panel>
-                        ))}
+                        {details.verifyList
+                            ? details.verifyList.map((item) => (
+                                  <Collapse.Panel
+                                      key={item.id}
+                                      title={
+                                          <div className="ShopDetails_item">
+                                              <span className={getClassName(item.status)}></span>
+                                              <p>{item.checkTypeName}</p>
+                                              <p>{item.checkTime}</p>
+                                          </div>
+                                      }
+                                  >
+                                      <div>
+                                          <Space direction="vertical">
+                                              <p className="ShopDetails_list_p">
+                                                  时间：<span>{item.checkTime}</span>
+                                              </p>
+                                              <p className="ShopDetails_list_p">
+                                                  单位：<span>{details.unit}</span>
+                                              </p>
+                                              <p className="ShopDetails_list_p">
+                                                  负责人姓名：<span>{details.headName}</span>
+                                              </p>
+                                              <p className="ShopDetails_list_p">
+                                                  电话：<span>{details.headPhone}</span>
+                                              </p>
+                                              <p className="ShopDetails_list_p">
+                                                  单位地址：
+                                                  <span>
+                                                      {details.province}
+                                                      {details.city}
+                                                      {details.area}
+                                                      {details.village}
+                                                      {details.street}
+                                                  </span>
+                                              </p>
+                                              <p className="ShopDetails_list_p">
+                                                  行业类型：<span>{details.trade}</span>
+                                              </p>
+                                              <p className="ShopDetails_list_p">
+                                                  检查类型：<span>{item.checkTypeName}</span>
+                                              </p>
+                                              <p className="ShopDetails_list_p">
+                                                  检查人员（签名）：
+                                                  <Image src={item.inspectorsSign} fit="fill" width={120} height={40} />
+                                              </p>
+                                              <p className="ShopDetails_list_p">
+                                                  被检查单位负责人（签名）：
+                                                  <Image src={item.inspectedSign} fit="fill" width={120} height={40} />
+                                              </p>
+                                              <p className="ShopDetails_list_p">经查，存在以下问题：</p>
+                                              <p className="ShopDetails_list_p">
+                                                  限时整改时间：<span>{`${item.rectifyDay}天` || '无'}</span>
+                                              </p>
+                                              {item.records.map((ee, ii) => (
+                                                  <div key={ii}>
+                                                      <p className="ShopDetails_list_p" style={{ fontWeight: '400', marginBottom: '10px' }}>
+                                                          {ii + 1}.{ee.title}
+                                                      </p>
+                                                      <Space wrap>
+                                                          {ee.imageList.map((e, i) => (
+                                                              <Image src={e} width={100} height={100} fit="fill" key={i} />
+                                                          ))}
+                                                      </Space>
+                                                  </div>
+                                              ))}
+                                          </Space>
+                                      </div>
+                                  </Collapse.Panel>
+                              ))
+                            : null}
                     </Collapse>
                 </div>
             )}

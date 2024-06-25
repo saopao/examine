@@ -26,3 +26,30 @@ export function searchList(data) {
         data,
     });
 }
+
+// 商家详情
+export function merchantDetail(data) {
+    return request({
+        'url': '/merchant/detail',
+        'method': 'get',
+        data,
+    });
+}
+
+// 商家图片列表 
+export function merchantImages(data) {
+    return request({
+        'url': '/merchant/images/list',
+        'method': 'get',
+        data,
+    });
+}
+
+// 上传图片
+export function uploadFile(data) {
+    return request({
+        'url': '/file/upload',
+        'method': 'post',
+        data,
+    });
+}
