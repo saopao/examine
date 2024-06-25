@@ -1,4 +1,4 @@
-import { SearchBar, Cascader, Image, Tag, Button, Popup } from 'antd-mobile/2x'
+import { SearchBar, Cascader, Image, Tag, Button, Popup, Toast } from 'antd-mobile/2x'
 import { useEffect, useState } from 'react'
 import './index.scss'
 import { transformOptions, getSelected } from '../../utils/index'
@@ -37,6 +37,9 @@ const Shop = () => {
     // 列表数据
     const [merchant, setMerchant] = useState({})
 
+    // 关键词
+    const [keyword, setKeyword] = useState('')
+
     useEffect(() => {
         searchList().then(({ success, data }) => {
             if (success) {
@@ -58,17 +61,22 @@ const Shop = () => {
     }, [])
 
     const handleSelect = (categoryID, optionID) => {
-        // if(categoryID === '检查状态'){
-        //     console.log(categoryID, optionID, selections)
-        //     setSelections(prev => )
-        // }
-        setSelections((prev) => ({
-            ...prev,
-            [categoryID]: {
-                ...prev[categoryID],
-                [optionID]: !(prev[categoryID] && prev[categoryID][optionID])
-            }
-        }))
+        if (categoryID === '检查状态') {
+            setSelections((prev) => ({
+                ...prev,
+                [categoryID]: {
+                    [optionID]: true
+                }
+            }))
+        } else {
+            setSelections((prev) => ({
+                ...prev,
+                [categoryID]: {
+                    ...prev[categoryID],
+                    [optionID]: !(prev[categoryID] && prev[categoryID][optionID])
+                }
+            }))
+        }
     }
     // 列表组件
     const rowRenderer = ({ index, key, style }) => {
@@ -100,21 +108,25 @@ const Shop = () => {
     const getData = () => {
         let a = getSelected(selections)
         let params = {
+            keyword,
             current: 1,
             size: 10,
-            province: '',
-            city: '',
-            area: '',
-            village: '',
-            street: '',
-            checkTimeEnd: timeRange.endDate,
-            checkTimeStart: timeRange.startDate,
-            statusName: a['检查状态'],
+            province: addr[0],
+            city: addr[1],
+            area: addr[2],
+            village: addr[3],
+            street: addr[4],
+            checkTimeStart: timeRange.startDate ? `${timeRange.startDate} 00:00:00` : '',
+            checkTimeEnd: timeRange.endDate ? `${timeRange.endDate} 23:59:59` : '',
+            statusName: a['检查状态']?.join(),
             trade: a['行业类型']
         }
-        merchantList(params).then(({ success, data }) => {
+        merchantList(params).then(({ success, data, info }) => {
             if (success) {
                 setMerchant(data)
+            } else {
+                Toast.show({ content: info })
+                setMerchant([])
             }
         })
     }
@@ -147,7 +159,7 @@ const Shop = () => {
         <div className="Shop">
             <div className="Shop_head">
                 <div className="Shop_head_box">
-                    <SearchBar placeholder="请输入店铺名称" />
+                    <SearchBar onChange={setKeyword} onBlur={getData} value={keyword} placeholder="请输入店铺名称" />
                 </div>
                 <FilterOutline fontSize={25} onClick={() => setFilterVisible(true)} />
                 <p className="Shop_head_title">数量：{merchant?.total ?? 0}</p>
@@ -199,7 +211,6 @@ const Shop = () => {
                     setVisible1(false)
                 }}
                 onConfirm={(e) => {
-                    console.log(e)
                     setAddr(e)
                 }}
             />
