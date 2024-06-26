@@ -1,55 +1,81 @@
-import request from './request';
+import request from './request'
 
 // 登录
 export function login(data) {
     return request({
-        'url': '/user/public/login',
-        'method': 'post',
-        data,
-    });
+        url: '/user/public/login',
+        method: 'post',
+        data
+    })
 }
 
 // 商家列表
 export function merchantList(data) {
     return request({
-        'url': '/merchant/page',
-        'method': 'post',
-        data,
-    });
+        url: '/merchant/page',
+        method: 'post',
+        data
+    })
 }
 
-// 筛选列表 
+// 筛选列表
 export function searchList(data) {
     return request({
-        'url': '/merchant/search/list',
-        'method': 'get',
-        data,
-    });
+        url: '/merchant/search/list',
+        method: 'get',
+        data
+    })
 }
 
 // 商家详情
 export function merchantDetail(data) {
     return request({
-        'url': '/merchant/detail',
-        'method': 'get',
-        data,
-    });
+        url: '/merchant/detail',
+        method: 'get',
+        data
+    })
 }
 
-// 商家图片列表 
+// 商家图片列表
 export function merchantImages(data) {
     return request({
-        'url': '/merchant/images/list',
-        'method': 'get',
-        data,
-    });
+        url: '/merchant/images/list',
+        method: 'get',
+        data
+    })
 }
 
 // 上传图片
 export function uploadFile(data) {
     return request({
-        'url': '/file/upload',
-        'method': 'post',
-        data,
-    });
+        url: '/file/upload',
+        method: 'post',
+        data
+    })
+}
+
+// 上传商家图片
+export function uploadFileMerchant(data) {
+    return request({
+        url: '/merchant/images/upload',
+        method: 'post',
+        data
+    })
+}
+
+// 删除图片
+export function delMerchantImage(id) {
+    return request({
+        url: `/merchant/images/del?id=${id}`,
+        method: 'post'
+    })
+}
+
+// 添加检查记录
+export function checkSave(data) {
+    return request({
+        url: `/check/save`,
+        method: 'post',
+        data
+    })
 }

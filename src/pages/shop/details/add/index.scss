@@ -58,6 +58,7 @@
         }
     }
     .Add_btn {
+        padding: 0 30px;
         width: 100%;
         height: 100px;
         position: fixed;
@@ -70,7 +71,10 @@
         background: #fff;
         box-shadow: 0 -8px 6px -6px #bdbdbd;
         .adm-button {
-            width: 45%;
+            flex: 1;
+        }
+        .adm-button + .adm-button {
+            margin-left: 20px;
         }
     }
     .Add_list {
@@ -80,6 +84,21 @@
             margin: 20px 0;
             font-size: 30px;
             font-family: '黑体';
+        }
+    }
+    .Add_types {
+        display: flex;
+        flex-wrap: wrap;
+        p {
+            margin: 15px 20px 0 0;
+            padding: 15px 30px;
+            background: #ececec;
+            color: #5e5e5e;
+            border-radius: 4px;
+        }
+        p.active {
+            color: #1677ff;
+            background: #a9cdff;
         }
     }
 }

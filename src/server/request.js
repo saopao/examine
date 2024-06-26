@@ -2,7 +2,7 @@ import axios from 'axios'
 
 // 创建axios实例
 const request = axios.create({
-    baseURL: import.meta.env.VITE_API, // api的base_url
+    baseURL: '/api',
     timeout: 8000, // 请求超时时间
     // headers: {
     //     'Content-Type': 'application/json'

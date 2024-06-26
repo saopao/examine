@@ -1,13 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
-import { Image, SwipeAction, Dialog, Toast, Button, Space, Popup, ImageUploader, Collapse } from 'antd-mobile/2x'
-import { merchantDetail, merchantImages, uploadFile } from '@api'
-import { uploadFileToOSS } from '@utils/upload'
+import { Image, SwipeAction, Toast, Button, Space, Popup, ImageUploader, Collapse } from 'antd-mobile/2x'
+import { merchantDetail, merchantImages, uploadFile, uploadFileMerchant, delMerchantImage } from '@api'
 import './index.scss'
 
-const image = 'https://cdn.pixabay.com/photo/2019/06/09/21/54/santorini-4263036_640.jpg'
 const tab = ['检查列表', '图片列表']
-const times = ['2024-12-1', '2024-12-2', '2024-12-3', '2024-12-4']
 const maxCount = 9
 
 const Meeting = () => {
@@ -23,14 +20,32 @@ const Meeting = () => {
 
     const [details, setDetails] = useState({})
 
+    const [images, setImages] = useState([])
+
+    const [uploadImages, setUploadImages] = useState([])
+
     useEffect(() => {
         merchantDetail({ id: shopId }).then(({ success, data }) => {
             if (success) {
                 setDetails(data)
             }
         })
-        merchantImages({ merchantId: shopId })
     }, [])
+
+    // 图片列表
+    const getImages = useCallback(() => {
+        merchantImages({ merchantId: shopId }).then(({ success, data, info }) => {
+            if (success) {
+                setImages(data)
+            } else {
+                Toast.show(info)
+            }
+        })
+    }, [shopId])
+
+    useEffect(() => {
+        tabIndex === 1 && getImages()
+    }, [tabIndex, getImages])
 
     // 添加
     const add = useCallback(() => {
@@ -42,13 +57,9 @@ const Meeting = () => {
     }, [tabIndex, setVisible, location, navigate])
 
     // 上传前
-    const beforeUpload = (file) => {
-        console.log(file)
-        uploadFileToOSS({ file, backProgress: (p) => console.log(p, '进度') }).then(res => console.log(res))
-        // const formData = new FormData()
-        // formData.append('file', file)
-        // uploadFile({ file: formData })
+    const beforeUpload = async (file) => {
         setFileList((prev) => [...prev, { url: URL.createObjectURL(file) }])
+        setUploadImages((prev) => [...prev, file])
         return false
     }
 
@@ -56,6 +67,7 @@ const Meeting = () => {
     const reset = () => {
         setVisible(false)
         setFileList([])
+        setUploadImages([])
     }
 
     // 获取class名
@@ -66,6 +78,42 @@ const Meeting = () => {
             PASS: 'green'
         }
         return colorMap[text] || ''
+    }
+
+    // 上传图片
+    const uploadFun = () => {
+        if (uploadImages?.length) {
+            const formData = new FormData()
+            uploadImages.forEach((file) => {
+                formData.append('file', file)
+            })
+            uploadFile(formData).then(({ success, data, info }) => {
+                if (success) {
+                    uploadFileMerchant({ images: data, merchantId: shopId }).then(({ success, info }) => {
+                        Toast.show(info)
+                        if (success) {
+                            getImages()
+                            reset()
+                        }
+                    })
+                } else {
+                    Toast.show(info)
+                }
+            })
+        } else {
+            Toast.show('请先选择图片')
+        }
+    }
+
+    // 删除图片
+    const delImage = (id) => {
+        console.log(id)
+        delMerchantImage(id).then(({ success, info }) => {
+            Toast.show(info)
+            if (success) {
+                getImages()
+            }
+        })
     }
 
     return (
@@ -105,37 +153,26 @@ const Meeting = () => {
             </div>
             {tabIndex ? (
                 <div className="ShopDetails_images">
-                    {times.map((e) => (
-                        <div key={e}>
-                            <p>{e}</p>
+                    {images.map((item, index) => (
+                        <div key={index}>
+                            <p>{item.uploadTime}</p>
                             <div className="ShopDetails_images_list">
                                 <Space wrap justify="start">
-                                    {[1, 2, 3, 4].map((ee) => (
+                                    {item.images.map((ee) => (
                                         <SwipeAction
-                                            onAction={({ index }) => {
-                                                console.log(index)
-                                                Dialog.confirm({
-                                                    content: '是否提交申请',
-                                                    onConfirm: async () => {
-                                                        Toast.show({
-                                                            icon: 'success',
-                                                            content: '删除成功',
-                                                            position: 'bottom'
-                                                        })
-                                                    }
-                                                })
+                                            onAction={() => {
+                                                delImage(ee.id)
                                             }}
-                                            key={ee}
+                                            key={ee.id}
                                             rightActions={[
                                                 {
                                                     key: 'delete',
                                                     text: '删除',
-                                                    color: 'danger',
-                                                    index: ee
+                                                    color: 'danger'
                                                 }
                                             ]}
                                         >
-                                            <Image width={110} className="ShopDetails_images_image" fit="contain" src={image} key={ee} />
+                                            <Image width={110} className="ShopDetails_images_image" fit="contain" src={ee.image} key={ee.id} />
                                         </SwipeAction>
                                     ))}
                                 </Space>
@@ -188,14 +225,14 @@ const Meeting = () => {
                                               <p className="ShopDetails_list_p">
                                                   检查类型：<span>{item.checkTypeName}</span>
                                               </p>
-                                              <p className="ShopDetails_list_p">
-                                                  检查人员（签名）：
+                                              <div className="ShopDetails_list_p">
+                                                  <p>检查人员（签名）：</p>
                                                   <Image src={item.inspectorsSign} fit="fill" width={120} height={40} />
-                                              </p>
-                                              <p className="ShopDetails_list_p">
-                                                  被检查单位负责人（签名）：
+                                              </div>
+                                              <div className="ShopDetails_list_p">
+                                                  <p>被检查单位负责人（签名）：</p>
                                                   <Image src={item.inspectedSign} fit="fill" width={120} height={40} />
-                                              </p>
+                                              </div>
                                               <p className="ShopDetails_list_p">经查，存在以下问题：</p>
                                               <p className="ShopDetails_list_p">
                                                   限时整改时间：<span>{`${item.rectifyDay}天` || '无'}</span>
@@ -239,7 +276,9 @@ const Meeting = () => {
                             Toast.show(`最多选择 ${maxCount} 张图片，你多选了 ${exceed} 张`)
                         }}
                     />
-                    <Button color="primary">上传图片</Button>
+                    <Button color="primary" onClick={uploadFun}>
+                        上传图片
+                    </Button>
                 </div>
             </Popup>
         </div>

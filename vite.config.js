@@ -28,7 +28,17 @@ export default defineConfig({
             ]
         }
     },
-    server: { host: '0.0.0.0' },
+    server: {
+        host: '0.0.0.0',
+        proxy: {
+            // 使用 '/api' 作为匹配前缀的代理
+            '/api': {
+                target: 'http://47.121.180.100/api', // 后端服务的基础 URL
+                changeOrigin: true, // 需要虚拟托管站点，以便可以接收从不同源发起的请求
+                rewrite: (path) => path.replace(/^\/api/, '') // 重写 URL 路径，去掉路径中的 '/api'
+            }
+        }
+    },
     // 路径别名的配置
     resolve: {
         alias: {

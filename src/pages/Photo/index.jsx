@@ -1,17 +1,35 @@
-import { Image } from 'antd-mobile/2x'
-import icon from '@assets/dog.png'
+import { useEffect, useRef, useState } from 'react'
+import { Button, Form, Input, Radio, Space, Popup, ImageUploader, Toast, Image } from 'antd-mobile/2x'
 import './index.scss'
+import { uploadFileToOSS } from '@utils/upload'
 
-const Photo = () => {
+const maxCount = 9
+
+function SignaturePad() {
+    const [fileList, setFileList] = useState([])
+    // 上传前
+    const beforeUpload = (file) => {
+        uploadFileToOSS({ file, backProgress: (p) => console.log(p, '进度') }).then(res => console.log(res))
+        setFileList((prev) => [...prev, { url: URL.createObjectURL(file) }])
+        return false
+    }
+
     return (
-        <div className="Photo">
-            <div className="head">
-                <Image src={icon} width={50} height={50} fit="fill" />
-                <h1>三河街道</h1>
-                <input onChange={e => console.log(e)} type="date" />
-            </div>
+        <div className="Add">
+            <ImageUploader
+                style={{ '--cell-size': '110px' }}
+                value={fileList}
+                multiple
+                beforeUpload={beforeUpload}
+                maxCount={maxCount}
+                showUpload={fileList.length < maxCount}
+                onChange={setFileList}
+                onCountExceed={(exceed) => {
+                    Toast.show(`最多选择 ${maxCount} 张图片，你多选了 ${exceed} 张`)
+                }}
+            />
         </div>
     )
 }
 
-export default Photo
+export default SignaturePad
