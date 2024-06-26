@@ -79,3 +79,12 @@ export function checkSave(data) {
         data
     })
 }
+
+// 检查列表
+export function checkTypeList(data) {
+    return request({
+        url: `/check/type/list`,
+        method: 'get',
+        data
+    })
+}

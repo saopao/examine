@@ -2,8 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import SignatureCanvas from 'react-signature-canvas'
 import { Button, Form, Input, Radio, Space, Popup, ImageUploader, Toast, Image } from 'antd-mobile/2x'
 import { avatar } from '@utils/data'
-import { searchList, checkSave } from '@api'
+import { checkSave, checkTypeList } from '@api'
 import { useParams } from 'react-router-dom'
+import { parseTime } from '@utils/index'
+import { uploadFileToOSS } from '@utils/upload'
+
 import './index.scss'
 
 const maxCount = 9
@@ -14,49 +17,91 @@ function SignaturePad() {
     const sigCanvas = useRef({})
     const sigCanvas2 = useRef({})
     const [visible, setVisible] = useState(false)
+    const [visible1, setVisible1] = useState(false)
+    const [visible2, setVisible2] = useState(false)
 
     const [fileList, setFileList] = useState([])
-
-    const [select, setSelect] = useState([])
 
     const [options, setOptions] = useState([])
 
     const [typeIndex, setTypeIndex] = useState(0)
 
-    const [typeIndex2, setTypeIndex2] = useState(0)
-
     const [statusIndex, setStatusIndex] = useState(0)
 
-    const [checkTime, setCheckTime] = useState(new Date())
+    const [checkTime, setCheckTime] = useState(parseTime(new Date(), '{y}-{m}-{d}'))
+
+    const [sign1, setSign1] = useState('')
+    const [sign2, setSign2] = useState('')
+
+    const [desc, setDesc] = useState('')
+
+    const [record, setRecord] = useState([])
 
     useEffect(() => {
-        searchList().then(({ success, data }) => {
+        checkTypeList().then(({ success, data }) => {
             if (success && data) {
-                data.filter((e) => e.title === '工作类型')
-                data.forEach((item) => {
-                    if (item.title === '工作类型') {
-                        setOptions(item.options)
-                    }
-                })
+                setOptions(data)
+                setTypeIndex(data[0].id)
             }
         })
     }, [])
 
-    const clear = () => {
-        sigCanvas.current.clear()
+    const fileInputRef = useRef(null)
+    const fileInputRef2 = useRef(null)
+
+    const handleButtonClick = () => {
+        fileInputRef.current.click()
+    }
+    const handleButtonClick2 = () => {
+        fileInputRef2.current.click()
     }
 
-    const save = () => {
-        const image = sigCanvas.current.getTrimmedCanvas().toDataURL('image/png')
-        // 可以将 image 提交到服务器或进行其他处理
-        console.log(image)
+    const handleFileChange = (event) => {
+        // 处理文件选择
+        const file = event.target.files[0]
+        uploadFileToOSS({ file }).then(({ res }) => {
+            const url = res.requestUrls[0].split('?')[0]
+            setSign1(url)
+            clear(1)
+            reset2()
+        })
+    }
+    const handleFileChange2 = (event) => {
+        // 处理文件选择
+        const file = event.target.files[0]
+        uploadFileToOSS({ file }).then(({ res }) => {
+            const url = res.requestUrls[0].split('?')[0]
+            setSign2(url)
+            clear(2)
+            reset2()
+        })
     }
 
-    // 上传前
-    const beforeUpload = (file) => {
-        console.log(file)
-        setFileList((prev) => [...prev, { url: URL.createObjectURL(file) }])
-        return false
+    const clear = (index) => {
+        if (index === 1) {
+            sigCanvas.current.clear()
+        } else {
+            sigCanvas2.current.clear()
+        }
+    }
+
+    const save = (index) => {
+        let image = ''
+        if (index === 1) {
+            image = sigCanvas.current.getTrimmedCanvas().toDataURL('image/png')
+        } else {
+            image = sigCanvas2.current.getTrimmedCanvas().toDataURL('image/png')
+        }
+        uploadFileToOSS({ file: image }).then(({ res }) => {
+            const url = res.requestUrls[0].split('?')[0]
+            if (index === 1) {
+                setSign1(url)
+            } else {
+                setSign2(url)
+            }
+            clear(index)
+            reset2()
+        })
     }
 
     // 重置
@@ -65,11 +110,16 @@ function SignaturePad() {
         setFileList([])
     }
 
+    const reset2 = () => {
+        setVisible1(false)
+        setVisible2(false)
+    }
+
     // 提交
     const submit = () => {
         checkSave({
             checkTime: `${checkTime} 00:01:00`,
-            checkTypeIds: '不合格',
+            checkTypeIds: [3],
             inspectedSign: 'http://smile-image.oss-cn-beijing.aliyuncs.com/7hnxBx.jfif',
             inspectorsSign: 'http://smile-image.oss-cn-beijing.aliyuncs.com/7hnxBx.jfif',
             merchantId: shopId,
@@ -81,6 +131,22 @@ function SignaturePad() {
             ],
             rectifyDay: 7
         })
+    }
+
+    // 上传
+    const upload = async (file) => {
+        const { res } = await uploadFileToOSS({ file })
+        try {
+            return { url: res.requestUrls[0].split('?')[0] }
+        } catch (error) {
+            throw new Error(error)
+        }
+    }
+
+    // 添加记录
+    const add = () => {
+        setRecord((prev) => [])
+        console.log(desc, fileList)
     }
 
     return (
@@ -113,22 +179,11 @@ function SignaturePad() {
                 </Form.Item>
                 <Form.Item label="检查类型">
                     <div className="Add_types">
-                        {options.map((e, i) => (
-                            <p onClick={() => setTypeIndex(i)} key={e.option} className={typeIndex === i ? 'active' : ''}>
-                                {e.option}
+                        {options.map((e) => (
+                            <p onClick={() => setTypeIndex(e.id)} key={e.id} className={typeIndex === e.id ? 'active' : ''}>
+                                {e.name}
                             </p>
                         ))}
-                    </div>
-                </Form.Item>
-                <Form.Item label="检查子类型">
-                    <div className="Add_types">
-                        {!typeIndex
-                            ? options[0]?.children?.map((e, i) => (
-                                  <p onClick={() => setTypeIndex2(i)} key={e.option} className={typeIndex2 === i ? 'active' : ''}>
-                                      {e.option}
-                                  </p>
-                              ))
-                            : null}
                     </div>
                 </Form.Item>
                 <Form.Item label="检查状态">
@@ -141,8 +196,32 @@ function SignaturePad() {
                     </div>
                 </Form.Item>
             </Form>
+            <div className="Add_box">
+                <div className="Add_title">
+                    <p>检查人员（签名）：</p>
+                    <Button color="primary" size="mini" onClick={() => setVisible1(true)}>
+                        签名
+                    </Button>
+                    <Button color="primary" size="mini" onClick={handleButtonClick}>
+                        手动上传
+                    </Button>
+                </div>
+                {sign1 ? <Image className="sign_img" width={300} fit="contain" src={sign1} /> : null}
+            </div>
+            <div className="Add_box">
+                <div className="Add_title">
+                    <p>被检查单位负责人（签名）：</p>
+                    <Button color="primary" size="mini" onClick={() => setVisible2(true)}>
+                        签名
+                    </Button>
+                    <Button color="primary" size="mini" onClick={handleButtonClick2}>
+                        手动上传
+                    </Button>
+                </div>
+                {sign2 ? <Image className="sign_img" width={300} fit="contain" src={sign2} /> : null}
+            </div>
             <div className="Add_list">
-                {[1, 2, 3, 4].map((item) => (
+                {[1].map((item) => (
                     <div className="Add_item" key={item}>
                         <p>{item}.这是文案描述</p>
                         <Space wrap>
@@ -152,30 +231,6 @@ function SignaturePad() {
                         </Space>
                     </div>
                 ))}
-            </div>
-            <div className="Add_box">
-                <div className="Add_title">
-                    <p>检查人员（签名）：</p>
-                    <Button color="primary" onClick={clear} size="mini">
-                        重置签名
-                    </Button>
-                    <Button color="primary" size="mini">
-                        选择
-                    </Button>
-                </div>
-                <SignatureCanvas penColor="black" canvasProps={{ className: 'sigCanvas' }} ref={sigCanvas} />
-            </div>
-            <div className="Add_box">
-                <div className="Add_title">
-                    <p>被检查单位负责人（签名）：</p>
-                    <Button color="primary" onClick={clear} size="mini">
-                        重置签名
-                    </Button>
-                    <Button color="primary" size="mini">
-                        选择
-                    </Button>
-                </div>
-                <SignatureCanvas penColor="black" canvasProps={{ className: 'sigCanvas' }} ref={sigCanvas2} />
             </div>
             <div className="Add_btn">
                 <Button color="primary" onClick={submit}>
@@ -187,16 +242,47 @@ function SignaturePad() {
                     </Button>
                 ) : null}
             </div>
+            {/* 上传 */}
+            <input type="file" style={{ display: 'none' }} ref={fileInputRef} onChange={handleFileChange} />
+            <input type="file" style={{ display: 'none' }} ref={fileInputRef2} onChange={handleFileChange2} />
+            {/* 签名 */}
+            <Popup visible={visible1} onMaskClick={reset2} onClose={reset2} bodyStyle={{ height: '35vh' }}>
+                <div className="sign_box">
+                    <SignatureCanvas penColor="black" canvasProps={{ className: 'sigCanvas' }} ref={sigCanvas} />
+                    <div className="sign_btns">
+                        <Button color="primary" onClick={() => save(1)}>
+                            保存
+                        </Button>
+                        <Button color="primary" onClick={() => clear(1)}>
+                            重新签名
+                        </Button>
+                    </div>
+                </div>
+            </Popup>
+            <Popup visible={visible2} onMaskClick={reset2} onClose={reset2} bodyStyle={{ height: '35vh' }}>
+                <div className="sign_box">
+                    <SignatureCanvas penColor="black" canvasProps={{ className: 'sigCanvas' }} ref={sigCanvas2} />
+                    <div className="sign_btns">
+                        <Button color="primary" onClick={() => save(2)}>
+                            保存
+                        </Button>
+                        <Button color="primary" onClick={() => clear(2)}>
+                            重新签名
+                        </Button>
+                    </div>
+                </div>
+            </Popup>
+            {/* 添加违规记录 */}
             <Popup visible={visible} onMaskClick={reset} onClose={reset} bodyStyle={{ height: '70vh' }}>
                 <div className="Add_upload_images">
                     <p>问题描述：</p>
-                    <input className="desc_inp" type="text" placeholder="请输入问题描述" />
+                    <input value={desc} onChange={(e) => setDesc(e.target.value)} className="desc_inp" type="text" placeholder="请输入问题描述" />
                     <p>问题图片：</p>
                     <ImageUploader
                         style={{ '--cell-size': '110px' }}
                         value={fileList}
                         multiple
-                        beforeUpload={beforeUpload}
+                        upload={upload}
                         maxCount={maxCount}
                         showUpload={fileList.length < maxCount}
                         onChange={setFileList}
@@ -204,7 +290,9 @@ function SignaturePad() {
                             Toast.show(`最多选择 ${maxCount} 张图片，你多选了 ${exceed} 张`)
                         }}
                     />
-                    <Button color="primary">保存</Button>
+                    <Button color="primary" onClick={add}>
+                        保存
+                    </Button>
                 </div>
             </Popup>
         </div>

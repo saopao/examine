@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { Image, SwipeAction, Toast, Button, Space, Popup, ImageUploader, Collapse } from 'antd-mobile/2x'
-import { merchantDetail, merchantImages, uploadFile, uploadFileMerchant, delMerchantImage } from '@api'
+import { merchantDetail, merchantImages, uploadFileMerchant, delMerchantImage } from '@api'
+import { uploadFileToOSS } from '@utils/upload'
 import './index.scss'
 
 const tab = ['检查列表', '图片列表']
@@ -21,8 +22,6 @@ const Meeting = () => {
     const [details, setDetails] = useState({})
 
     const [images, setImages] = useState([])
-
-    const [uploadImages, setUploadImages] = useState([])
 
     useEffect(() => {
         merchantDetail({ id: shopId }).then(({ success, data }) => {
@@ -56,18 +55,10 @@ const Meeting = () => {
         }
     }, [tabIndex, setVisible, location, navigate])
 
-    // 上传前
-    const beforeUpload = async (file) => {
-        setFileList((prev) => [...prev, { url: URL.createObjectURL(file) }])
-        setUploadImages((prev) => [...prev, file])
-        return false
-    }
-
     // 重置
     const reset = () => {
         setVisible(false)
         setFileList([])
-        setUploadImages([])
     }
 
     // 获取class名
@@ -80,24 +71,24 @@ const Meeting = () => {
         return colorMap[text] || ''
     }
 
+    // 上传
+    const upload = async (file) => {
+        const { res } = await uploadFileToOSS({ file })
+        try {
+            return { url: res.requestUrls[0].split('?')[0] }
+        } catch (error) {
+            throw new Error(error)
+        }
+    }
+
     // 上传图片
     const uploadFun = () => {
-        if (uploadImages?.length) {
-            const formData = new FormData()
-            uploadImages.forEach((file) => {
-                formData.append('file', file)
-            })
-            uploadFile(formData).then(({ success, data, info }) => {
+        if (fileList?.length) {
+            uploadFileMerchant({ images: fileList.map((e) => e.url), merchantId: shopId }).then(({ success, info }) => {
+                Toast.show(info)
                 if (success) {
-                    uploadFileMerchant({ images: data, merchantId: shopId }).then(({ success, info }) => {
-                        Toast.show(info)
-                        if (success) {
-                            getImages()
-                            reset()
-                        }
-                    })
-                } else {
-                    Toast.show(info)
+                    getImages()
+                    reset()
                 }
             })
         } else {
@@ -107,7 +98,6 @@ const Meeting = () => {
 
     // 删除图片
     const delImage = (id) => {
-        console.log(id)
         delMerchantImage(id).then(({ success, info }) => {
             Toast.show(info)
             if (success) {
@@ -268,7 +258,7 @@ const Meeting = () => {
                         style={{ '--cell-size': '110px' }}
                         value={fileList}
                         multiple
-                        beforeUpload={beforeUpload}
+                        upload={upload}
                         maxCount={maxCount}
                         showUpload={fileList.length < maxCount}
                         onChange={setFileList}
