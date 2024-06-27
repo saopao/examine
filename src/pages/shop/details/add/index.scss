@@ -85,6 +85,11 @@
             font-size: 30px;
             font-family: '黑体';
         }
+        .Add_item_text_box{
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
     }
     .Add_types {
         display: flex;

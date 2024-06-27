@@ -1,0 +1,148 @@
+.Add {
+    padding-bottom: 90px;
+    min-height: 100vh;
+    box-sizing: border-box;
+    .Add_info {
+        padding: 20px;
+        div {
+            display: flex;
+            p {
+                font-family: '黑体';
+                font-weight: 400;
+                font-size: 30px;
+                &:nth-child(1) {
+                    flex-shrink: 0;
+                    width: 160px;
+                    display: inline-block;
+                    font-weight: bold;
+                }
+                &:nth-child(2) {
+                    font-size: 28px;
+                    line-height: 34px;
+                }
+            }
+        }
+        div + div {
+            margin-top: 20px;
+        }
+    }
+    .Add_box {
+        padding: 20px;
+        box-sizing: border-box;
+        .Add_title {
+            margin-bottom: 20px;
+            font-size: 30px;
+            display: flex;
+            align-items: center;
+            p {
+                flex: 1;
+            }
+            .adm-button {
+                margin-left: 10px;
+            }
+        }
+
+        .Add_content {
+            display: flex;
+            align-items: center;
+            p {
+                font-size: 30px;
+            }
+            input {
+                font-size: 30px;
+            }
+        }
+        .sign_img{
+            margin: auto;
+            box-shadow: 0px 0px 10px 0px rgba(0, 0, 0, 0.5);
+        }
+    }
+    .Add_btn {
+        padding: 0 30px;
+        width: 100%;
+        height: 100px;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-around;
+        box-sizing: border-box;
+        background: #fff;
+        box-shadow: 0 -8px 6px -6px #bdbdbd;
+        .adm-button {
+            flex: 1;
+        }
+        .adm-button + .adm-button {
+            margin-left: 20px;
+        }
+    }
+    .Add_list {
+        padding: 0 20px;
+        box-sizing: border-box;
+        p {
+            margin: 20px 0;
+            font-size: 30px;
+            font-family: '黑体';
+        }
+        .Add_item_text_box{
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+    }
+    .Add_types {
+        display: flex;
+        flex-wrap: wrap;
+        p {
+            margin: 15px 20px 0 0;
+            padding: 15px 30px;
+            background: #ececec;
+            color: #5e5e5e;
+            border-radius: 4px;
+        }
+        p.active {
+            color: #1677ff;
+            background: #a9cdff;
+        }
+    }
+}
+.Add_upload_images {
+    padding: 0 20px;
+    box-sizing: border-box;
+    p {
+        margin: 20px 0;
+        font-size: 30px;
+    }
+    .desc_inp {
+        width: 90%;
+        height: 50px;
+    }
+    .adm-button {
+        margin-top: 20px;
+        width: 100%;
+    }
+}
+.sign_box {
+    padding-top: 30px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    .sign_btns {
+        margin-top: 20px;
+        width: 95%;
+        display: flex;
+        align-items: center;
+    }
+    .adm-button {
+        flex: 1;
+    }
+    .adm-button + .adm-button {
+        margin-left: 20px;
+    }
+}
+.sigCanvas {
+    width: 95%;
+    height: 20vh;
+    box-shadow: 0px 0px 10px 0px rgba(0, 0, 0, 0.5);
+}

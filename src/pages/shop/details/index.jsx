@@ -106,6 +106,13 @@ const Meeting = () => {
         })
     }
 
+    // 编辑
+    const edit = (item) => {
+        localStorage.setItem('checkItem', JSON.stringify(item))
+        navigate(`${location.pathname}/edit`)
+        console.log(item)
+    }
+
     return (
         <div className="ShopDetails">
             <Image fit="contain" className="details_logo" src={details.image} />
@@ -186,6 +193,12 @@ const Meeting = () => {
                                       }
                                   >
                                       <div>
+                                          <Button onClick={() => edit(item)} className="ShopDetails_item_btn" color="primary" size="mini">
+                                              编辑
+                                          </Button>
+                                          <Button className="ShopDetails_item_btn" color="primary" size="mini">
+                                              导出
+                                          </Button>
                                           <Space direction="vertical">
                                               <p className="ShopDetails_list_p">
                                                   时间：<span>{item.checkTime}</span>
@@ -223,22 +236,26 @@ const Meeting = () => {
                                                   <p>被检查单位负责人（签名）：</p>
                                                   <Image src={item.inspectedSign} fit="fill" width={120} height={40} />
                                               </div>
-                                              <p className="ShopDetails_list_p">经查，存在以下问题：</p>
                                               <p className="ShopDetails_list_p">
                                                   限时整改时间：<span>{`${item.rectifyDay}天` || '无'}</span>
                                               </p>
-                                              {item.records.map((ee, ii) => (
-                                                  <div key={ii}>
-                                                      <p className="ShopDetails_list_p" style={{ fontWeight: '400', marginBottom: '10px' }}>
-                                                          {ii + 1}.{ee.title}
-                                                      </p>
-                                                      <Space wrap>
-                                                          {ee.imageList.map((e, i) => (
-                                                              <Image src={e} width={100} height={100} fit="fill" key={i} />
-                                                          ))}
-                                                      </Space>
-                                                  </div>
-                                              ))}
+                                              <p className="ShopDetails_list_p">经查，存在以下问题：</p>
+                                              {item?.records?.length ? (
+                                                  item.records.map((ee, ii) => (
+                                                      <div key={ii}>
+                                                          <p className="ShopDetails_list_p" style={{ fontWeight: '400', marginBottom: '10px' }}>
+                                                              {ii + 1}.{ee.title}
+                                                          </p>
+                                                          <Space wrap>
+                                                              {ee.imageList.map((e, i) => (
+                                                                  <Image src={e} width={100} height={100} fit="fill" key={i} />
+                                                              ))}
+                                                          </Space>
+                                                      </div>
+                                                  ))
+                                              ) : (
+                                                  <p className="ShopDetails_list_p">无</p>
+                                              )}
                                           </Space>
                                       </div>
                                   </Collapse.Panel>

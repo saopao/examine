@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import SignatureCanvas from 'react-signature-canvas'
-import { Button, Form, Input, Radio, Space, Popup, ImageUploader, Toast, Image } from 'antd-mobile/2x'
-import { avatar } from '@utils/data'
+import { Button, Form, Input, Space, Popup, ImageUploader, Toast, Image } from 'antd-mobile/2x'
 import { checkSave, checkTypeList } from '@api'
 import { useParams } from 'react-router-dom'
 import { parseTime } from '@utils/index'
@@ -10,7 +9,7 @@ import { uploadFileToOSS } from '@utils/upload'
 import './index.scss'
 
 const maxCount = 9
-const TAB = ['合格', '不合格']
+const TAB = ['合格', '不合格', '整改']
 
 function SignaturePad() {
     const { shopId } = useParams()
@@ -45,6 +44,10 @@ function SignaturePad() {
             }
         })
     }, [])
+
+    useEffect(() => {
+        console.log(record)
+    }, [record])
 
     const fileInputRef = useRef(null)
     const fileInputRef2 = useRef(null)
@@ -108,6 +111,7 @@ function SignaturePad() {
     const reset = () => {
         setVisible(false)
         setFileList([])
+        setDesc('')
     }
 
     const reset2 = () => {
@@ -117,18 +121,18 @@ function SignaturePad() {
 
     // 提交
     const submit = () => {
+        console.log(checkTime, typeIndex, statusIndex, sign1, sign2, record, options)
+        if (!sign1 || !sign2) {
+            Toast.show('请完善要添加的数据~')
+            return
+        }
         checkSave({
             checkTime: `${checkTime} 00:01:00`,
-            checkTypeIds: [3],
-            inspectedSign: 'http://smile-image.oss-cn-beijing.aliyuncs.com/7hnxBx.jfif',
-            inspectorsSign: 'http://smile-image.oss-cn-beijing.aliyuncs.com/7hnxBx.jfif',
+            checkTypeIds: [typeIndex],
+            inspectedSign: sign2,
+            inspectorsSign: sign1,
             merchantId: shopId,
-            records: [
-                {
-                    imageList: ['http://smile-image.oss-cn-beijing.aliyuncs.com/7hnxBx.jfif', 'http://smile-image.oss-cn-beijing.aliyuncs.com/7hnxBx.jfif'],
-                    title: '试一试'
-                }
-            ],
+            records: record,
             rectifyDay: 7
         })
     }
@@ -145,8 +149,12 @@ function SignaturePad() {
 
     // 添加记录
     const add = () => {
-        setRecord((prev) => [])
-        console.log(desc, fileList)
+        setRecord((prev) => [...prev, { title: desc, imageList: fileList.map((e) => e.url) }])
+        setVisible(false)
+    }
+
+    const del = (index) => {
+        setRecord(prev => prev.filter((_, idx) => idx !== index));
     }
 
     return (
@@ -221,12 +229,15 @@ function SignaturePad() {
                 {sign2 ? <Image className="sign_img" width={300} fit="contain" src={sign2} /> : null}
             </div>
             <div className="Add_list">
-                {[1].map((item) => (
-                    <div className="Add_item" key={item}>
-                        <p>{item}.这是文案描述</p>
+                {record.map((item, index) => (
+                    <div className="Add_item" key={index}>
+                        <div className="Add_item_text_box">
+                            <p>{index + 1}.{item.title}</p>
+                            <Button color="danger" size='mini' onClick={() => del(index)}>删除</Button>
+                        </div>
                         <Space wrap>
-                            {[1, 2, 3, 4].map((e) => (
-                                <Image width={110} className="ShopDetails_images_image" fit="contain" src={avatar} key={e} />
+                            {item.imageList.map((e, i) => (
+                                <Image width={110} className="ShopDetails_images_image" fit="contain" src={e} key={i} />
                             ))}
                         </Space>
                     </div>
@@ -237,7 +248,13 @@ function SignaturePad() {
                     保存
                 </Button>
                 {statusIndex ? (
-                    <Button color="warning" onClick={() => setVisible(true)}>
+                    <Button
+                        color="warning"
+                        onClick={() => {
+                            reset()
+                            setVisible(true)
+                        }}
+                    >
                         添加违规记录
                     </Button>
                 ) : null}
