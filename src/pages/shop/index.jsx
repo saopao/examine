@@ -1,15 +1,17 @@
 import { SearchBar, Cascader, Image, Tag, Button, Popup, Toast } from 'antd-mobile/2x'
-import { useEffect, useState } from 'react'
-import './index.scss'
+import { useEffect, useState, useRef } from 'react'
 import { transformOptions, getSelected } from '../../utils/index'
 import { List as VirtualizedList, AutoSizer } from 'react-virtualized'
 import { useNavigate } from 'react-router-dom'
 import { FilterOutline } from 'antd-mobile-icons'
-import { merchantList, searchList } from '@api'
+import { merchantList, searchList, merchantImport } from '@api'
+import './index.scss'
 
 const typeModalStyle = { height: '70vh', padding: '20px', boxSizing: 'border-box', borderRadius: '0 0 15px 15px' }
 const Shop = () => {
     const navigate = useNavigate()
+
+    const fileInputRef = useRef(null)
 
     const [visible1, setVisible1] = useState(false)
 
@@ -84,11 +86,10 @@ const Shop = () => {
         return (
             <div className="Shop_item" key={key} style={style} onClick={() => navigate(`shop/${item.id}`)}>
                 <div className="Shop_box">
-                    <Image src={item.image} fit="cover" width={70} height={70} />
+                    <Image src={item.image} fit="contain" width={70} height={70} />
                     <div className="Shop_box_info">
                         <div className="Shop_box_info_title">
                             <p>{item.unit}</p>
-                            <Tag color="danger">{item.statusName}</Tag>
                         </div>
                         <Tag fill="outline">{item.trade}</Tag>
                         <p className="Shop_box_info_addr">
@@ -114,8 +115,8 @@ const Shop = () => {
             province: addr[0],
             city: addr[1],
             area: addr[2],
-            village: addr[3],
-            street: addr[4],
+            street: addr[3],
+            village: addr[4],
             checkTimeStart: timeRange.startDate ? `${timeRange.startDate} 00:00:00` : '',
             checkTimeEnd: timeRange.endDate ? `${timeRange.endDate} 23:59:59` : '',
             statusName: a['检查状态']?.join(),
@@ -155,6 +156,23 @@ const Shop = () => {
         setAddr([])
     }
 
+    // 批量导入
+    const handleFileChange = (event) => {
+        // 处理文件选择
+        const file = event.target.files[0]
+        const formData = new FormData()
+        formData.append('file', file)
+        console.log(file, formData.get('file'))
+        merchantImport(formData)
+        // uploadFileToOSS({ file }).then(({ res }) => {
+        //     const url = res.requestUrls[0].split('?')[0]
+        // })
+    }
+
+    const handleButtonClick = () => {
+        fileInputRef.current.click()
+    }
+
     return (
         <div className="Shop">
             <div className="Shop_head">
@@ -162,7 +180,12 @@ const Shop = () => {
                     <SearchBar onChange={setKeyword} onBlur={getData} value={keyword} placeholder="请输入店铺名称" />
                 </div>
                 <FilterOutline fontSize={25} onClick={() => setFilterVisible(true)} />
-                <p className="Shop_head_title">数量：{merchant?.total ?? 0}</p>
+                <div className="Shop_head_title">
+                    <p>数量：{merchant?.total ?? 0}</p>
+                    <Button color="primary" size="mini" onClick={handleButtonClick}>
+                        导入
+                    </Button>
+                </div>
             </div>
             <Popup position="top" visible={filterVisible} onMaskClick={closeTypeModal} onClose={closeTypeModal} bodyStyle={typeModalStyle}>
                 <div className="filter_box">
@@ -202,7 +225,8 @@ const Shop = () => {
                     </div>
                 </div>
             </Popup>
-
+            {/* 上传 */}
+            <input type="file" style={{ display: 'none' }} ref={fileInputRef} onChange={handleFileChange} />
             {/* 三级联动 */}
             <Cascader
                 options={addrData}

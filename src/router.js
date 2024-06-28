@@ -8,6 +8,7 @@ import ShopDetails from '@/pages/Shop/details'
 import Login from '@/pages/login'
 import Add from '@/pages/Shop/details/add'
 import Edit from '@/pages/Shop/details/edit'
+import EditMerchant from '@/pages/Shop/details/editMerchant'
 
 const router = createBrowserRouter([
     {
@@ -19,7 +20,8 @@ const router = createBrowserRouter([
             { path: 'photo', element: createElement(Photo, {}, null) },
             { path: 'shop/:shopId', element: createElement(ShopDetails, {}, null) },
             { path: 'shop/:shopId/add', element: createElement(Add, {}, null) },
-            { path: 'shop/:shopId/edit', element: createElement(Edit, {}, null) }
+            { path: 'shop/:shopId/edit', element: createElement(Edit, {}, null) },
+            { path: 'shop/:shopId/editMerchant', element: createElement(EditMerchant, {}, null) }
         ]
     },
     {

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import SignatureCanvas from 'react-signature-canvas'
 import { Button, Form, Input, Space, Popup, ImageUploader, Toast, Image } from 'antd-mobile/2x'
-import { checkSave, checkTypeList } from '@api'
+import { checkTypeList, checkUpdate } from '@api'
 import { useParams } from 'react-router-dom'
 import { parseTime } from '@utils/index'
 import { uploadFileToOSS } from '@utils/upload'
@@ -44,16 +44,12 @@ function SignaturePad() {
             }
         })
         // 渲染数据
-        const {checkTime: time, records, inspectedSign, inspectorsSign} = JSON.parse(localStorage.getItem('checkItem') || "{}")
+        const { checkTime: time, records, inspectedSign, inspectorsSign } = JSON.parse(localStorage.getItem('checkItem') || '{}')
         setSign1(inspectorsSign)
         setSign2(inspectedSign)
         setRecord(records)
         setCheckTime(time.split(' ')[0])
     }, [])
-
-    useEffect(() => {
-        console.log(record)
-    }, [record])
 
     const fileInputRef = useRef(null)
     const fileInputRef2 = useRef(null)
@@ -128,18 +124,20 @@ function SignaturePad() {
     // 提交
     const submit = () => {
         console.log(checkTime, typeIndex, statusIndex, sign1, sign2, record, options)
+        const { verifyId } = JSON.parse(localStorage.getItem('checkItem') || '{}')
         if (!sign1 || !sign2) {
             Toast.show('请完善要添加的数据~')
             return
         }
-        checkSave({
+        checkUpdate({
             checkTime: `${checkTime} 00:01:00`,
             checkTypeIds: [typeIndex],
             inspectedSign: sign2,
             inspectorsSign: sign1,
             merchantId: shopId,
             records: record,
-            rectifyDay: 7
+            rectifyDay: 7,
+            verifyId
         })
     }
 
@@ -160,7 +158,7 @@ function SignaturePad() {
     }
 
     const del = (index) => {
-        setRecord(prev => prev.filter((_, idx) => idx !== index));
+        setRecord((prev) => prev.filter((_, idx) => idx !== index))
     }
 
     return (
@@ -220,7 +218,7 @@ function SignaturePad() {
                         手动上传
                     </Button>
                 </div>
-                {sign1 ? <Image className="sign_img" width={300} fit="contain" src={sign1} /> : null}
+                {sign1 ? <Image className="sign_img" width={300} fit="cover" src={sign1} /> : null}
             </div>
             <div className="Add_box">
                 <div className="Add_title">
@@ -232,18 +230,22 @@ function SignaturePad() {
                         手动上传
                     </Button>
                 </div>
-                {sign2 ? <Image className="sign_img" width={300} fit="contain" src={sign2} /> : null}
+                {sign2 ? <Image className="sign_img" width={300} fit="cover" src={sign2} /> : null}
             </div>
             <div className="Add_list">
                 {record.map((item, index) => (
                     <div className="Add_item" key={index}>
                         <div className="Add_item_text_box">
-                            <p>{index + 1}.{item.title}</p>
-                            <Button color="danger" size='mini' onClick={() => del(index)}>删除</Button>
+                            <p>
+                                {index + 1}.{item.title}
+                            </p>
+                            <Button color="danger" size="mini" onClick={() => del(index)}>
+                                删除
+                            </Button>
                         </div>
                         <Space wrap>
                             {item.imageList.map((e, i) => (
-                                <Image width={110} className="ShopDetails_images_image" fit="contain" src={e} key={i} />
+                                <Image width={110} className="ShopDetails_images_image" fit="cover" src={e} key={i} />
                             ))}
                         </Space>
                     </div>

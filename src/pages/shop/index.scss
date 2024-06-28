@@ -9,7 +9,7 @@
         top: 0;
         left: 0;
         width: 100%;
-        padding: 20px 20px 50px;
+        padding: 20px 20px 70px;
         background: #fff;
         box-sizing: border-box;
         z-index: 2;
@@ -21,10 +21,15 @@
             flex: 1;
             height: 100%;
         }
-        .Shop_head_title{
+        .Shop_head_title {
             position: absolute;
             bottom: 5px;
             left: 20px;
+            display: flex;
+            align-items: center;
+            p {
+                margin-right: 20px;
+            }
         }
     }
     .Shop_list {

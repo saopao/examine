@@ -88,3 +88,38 @@ export function checkTypeList(data) {
         data
     })
 }
+
+// 编辑商家
+export function merchantSave(data) {
+    return request({
+        url: `/merchant/save`,
+        method: 'post',
+        data
+    })
+}
+
+// 删除商户
+export function merchantDel(id) {
+    return request({
+        url: `/merchant/del?id=${id}`,
+        method: 'post'
+    })
+}
+
+// 批量导入
+export function merchantImport(data) {
+    return request({
+        url: `/merchant/import`,
+        method: 'post',
+        data
+    })
+}
+
+// 修改检查记录
+export function checkUpdate(data) {
+    return request({
+        url: `/check/update`,
+        method: 'post',
+        data
+    })
+}

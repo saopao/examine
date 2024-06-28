@@ -9,7 +9,7 @@ import { uploadFileToOSS } from '@utils/upload'
 import './index.scss'
 
 const maxCount = 9
-const TAB = ['合格', '不合格', '整改']
+const TAB = ['合格', '不合格']
 
 function SignaturePad() {
     const { shopId } = useParams()
@@ -214,7 +214,7 @@ function SignaturePad() {
                         手动上传
                     </Button>
                 </div>
-                {sign1 ? <Image className="sign_img" width={300} fit="contain" src={sign1} /> : null}
+                {sign1 ? <Image className="sign_img" width={300} fit="cover" src={sign1} /> : null}
             </div>
             <div className="Add_box">
                 <div className="Add_title">
@@ -226,7 +226,7 @@ function SignaturePad() {
                         手动上传
                     </Button>
                 </div>
-                {sign2 ? <Image className="sign_img" width={300} fit="contain" src={sign2} /> : null}
+                {sign2 ? <Image className="sign_img" width={300} fit="cover" src={sign2} /> : null}
             </div>
             <div className="Add_list">
                 {record.map((item, index) => (
@@ -237,7 +237,7 @@ function SignaturePad() {
                         </div>
                         <Space wrap>
                             {item.imageList.map((e, i) => (
-                                <Image width={110} className="ShopDetails_images_image" fit="contain" src={e} key={i} />
+                                <Image width={110} className="ShopDetails_images_image" fit="cover" src={e} key={i} />
                             ))}
                         </Space>
                     </div>

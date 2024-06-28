@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
-import { Image, SwipeAction, Toast, Button, Space, Popup, ImageUploader, Collapse } from 'antd-mobile/2x'
-import { merchantDetail, merchantImages, uploadFileMerchant, delMerchantImage } from '@api'
+import { Image, SwipeAction, Toast, Button, Space, Popup, ImageUploader, Collapse, Modal } from 'antd-mobile/2x'
+import { merchantDetail, merchantImages, uploadFileMerchant, delMerchantImage, merchantDel } from '@api'
 import { uploadFileToOSS } from '@utils/upload'
+
 import './index.scss'
 
 const tab = ['检查列表', '图片列表']
@@ -110,12 +111,34 @@ const Meeting = () => {
     const edit = (item) => {
         localStorage.setItem('checkItem', JSON.stringify(item))
         navigate(`${location.pathname}/edit`)
-        console.log(item)
+    }
+
+    // 编辑商户
+    const editShop = () => {
+        navigate(`${location.pathname}/editMerchant`)
+    }
+
+    // 删除商户
+    const delShop = () => {
+        Modal.confirm({
+            title: '确认操作',
+            content: '您确定要删除这个商户吗？',
+            confirmText: '确认',
+            cancelText: '取消',
+            onConfirm: () => {
+                merchantDel(shopId).then(({ success, info }) => {
+                    Toast.show(info)
+                    if (success) {
+                        navigate(-1)
+                    }
+                })
+            }
+        })
     }
 
     return (
         <div className="ShopDetails">
-            <Image fit="contain" className="details_logo" src={details.image} />
+            <Image fit="cover" className="details_logo" src={details.image} />
             <div className="ShopDetails_info">
                 <p>
                     单位：<span>{details.unit}</span>
@@ -139,6 +162,14 @@ const Meeting = () => {
                         {details.street}
                     </span>
                 </p>
+                <div className="ShopDetails_info_btns">
+                    <Button color="primary" size="mini" onClick={editShop}>
+                        编辑商户
+                    </Button>
+                    <Button color="danger" size="mini" onClick={delShop}>
+                        删除商户
+                    </Button>
+                </div>
             </div>
             <div className="tab_box">
                 {tab.map((e, i) => (
@@ -169,7 +200,7 @@ const Meeting = () => {
                                                 }
                                             ]}
                                         >
-                                            <Image width={110} className="ShopDetails_images_image" fit="contain" src={ee.image} key={ee.id} />
+                                            <Image width={110} className="ShopDetails_images_image" fit="cover" src={ee.image} key={ee.id} />
                                         </SwipeAction>
                                     ))}
                                 </Space>
@@ -230,11 +261,11 @@ const Meeting = () => {
                                               </p>
                                               <div className="ShopDetails_list_p">
                                                   <p>检查人员（签名）：</p>
-                                                  <Image src={item.inspectorsSign} fit="fill" width={120} height={40} />
+                                                  <Image src={item.inspectorsSign} fit="contain" width={120} height={40} />
                                               </div>
                                               <div className="ShopDetails_list_p">
                                                   <p>被检查单位负责人（签名）：</p>
-                                                  <Image src={item.inspectedSign} fit="fill" width={120} height={40} />
+                                                  <Image src={item.inspectedSign} fit="contain" width={120} height={40} />
                                               </div>
                                               <p className="ShopDetails_list_p">
                                                   限时整改时间：<span>{`${item.rectifyDay}天` || '无'}</span>
@@ -248,7 +279,7 @@ const Meeting = () => {
                                                           </p>
                                                           <Space wrap>
                                                               {ee.imageList.map((e, i) => (
-                                                                  <Image src={e} width={100} height={100} fit="fill" key={i} />
+                                                                  <Image src={e} width={100} height={100} fit="cover" key={i} />
                                                               ))}
                                                           </Space>
                                                       </div>

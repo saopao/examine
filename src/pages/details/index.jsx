@@ -198,7 +198,7 @@ const Details = () => {
                             <div>
                                 <Space wrap>
                                     {e.imageList.map((ee, ii) => (
-                                        <Image onClick={() => seeBigImage(e.imageList, ii)} src={ee} width={100} height={100} fit="fill" key={ii} />
+                                        <Image onClick={() => seeBigImage(e.imageList, ii)} src={ee} width={100} height={100} fit="cover" key={ii} />
                                     ))}
                                 </Space>
                                 <h3>{e.remark}</h3>

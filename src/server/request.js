@@ -3,7 +3,7 @@ import axios from 'axios'
 // 创建axios实例
 const request = axios.create({
     baseURL: '/api',
-    timeout: 8000, // 请求超时时间
+    timeout: 8000 // 请求超时时间
     // headers: {
     //     'Content-Type': 'application/json'
     // }
@@ -14,7 +14,7 @@ request.interceptors.request.use(
     (config) => {
         const userInfo = JSON.parse(localStorage.getItem('userInfo') || '{}')
         config.headers['token'] = userInfo?.token || ''
-        if (config.url === '/file/upload') {
+        if (config.url.includes('merchant/import') || config.url.includes('file/upload')) {
             config.headers['Content-Type'] = 'multipart/form-data'
         }
         return config
