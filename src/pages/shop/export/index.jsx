@@ -1,9 +1,10 @@
-import { SearchBar, Cascader, Image, Tag, Button, Popup, Toast, Collapse } from 'antd-mobile/2x'
-import { useEffect, useState, useRef } from 'react'
+import { SearchBar, Cascader, Image, Tag, Button, Popup, Toast, Collapse, Space } from 'antd-mobile/2x'
+import { useEffect, useState, useRef, useMemo } from 'react'
 import { transformOptions, getSelected } from '@utils/index'
 import { useNavigate } from 'react-router-dom'
 import { FilterOutline } from 'antd-mobile-icons'
 import { merchantExport, searchList, merchantImport } from '@api'
+import { List as VirtualizedList, AutoSizer } from 'react-virtualized'
 import './index.scss'
 
 const typeModalStyle = { height: '70vh', padding: '20px', boxSizing: 'border-box', borderRadius: '0 0 15px 15px' }
@@ -54,13 +55,18 @@ const Shop = () => {
                         arr.push(item)
                     }
                 })
-                console.log(arr)
                 setCategories(arr)
                 setAddrData(transformOptions(addrArr))
             }
         })
         getData()
     }, [])
+
+    const merchantNum = useMemo(() => merchant?.total ?? 0, [merchant])
+
+    const recordNum = useMemo(() => {
+        return merchant?.records?.reduce((acc, item) => acc + (item.verifyList?.length || 0), 0) || 0
+    }, [merchant])
 
     const handleSelect = (categoryID, optionID) => {
         if (categoryID === '检查状态') {
@@ -146,6 +152,50 @@ const Shop = () => {
         fileInputRef.current.click()
     }
 
+    const rowRenderer = ({ index, key, style }) => {
+        const item = merchant?.records[index] || {}
+        return (
+            <div className="Export_item" key={key} style={style}>
+                <div className="Export_box">
+                    <Collapse>
+                        <Collapse.Panel
+                            key={item.id}
+                            title={
+                                <div className="Details_head">
+                                    <p>{item.unit}</p>
+                                </div>
+                            }
+                        >
+                            <div>
+                                <Space wrap>
+                                    {item.verifyList.map((ee, ii) => (
+                                        <p key={ii}>{ee.checkTypeName}</p>
+                                    ))}
+                                </Space>
+                                <h3>{item.checkTypeName}</h3>
+                            </div>
+                        </Collapse.Panel>
+                    </Collapse>
+
+                    {/* <Image src={item.image} fit="contain" width={70} height={70} />
+                    <div className="Shop_box_info">
+                        <div className="Shop_box_info_title">
+                            <p>{item.unit}</p>
+                        </div>
+                        <Tag fill="outline">{item.trade}</Tag>
+                        <p className="Shop_box_info_addr">
+                            {item.province}
+                            {item.city}
+                            {item.area}
+                            {item.village}
+                            {item.street}
+                        </p>
+                    </div> */}
+                </div>
+            </div>
+        )
+    }
+
     return (
         <div className="Shop">
             <div className="Shop_head">
@@ -154,7 +204,9 @@ const Shop = () => {
                 </div>
                 <FilterOutline fontSize={25} onClick={() => setFilterVisible(true)} />
                 <div className="Shop_head_title">
-                    <p>数量：{merchant?.total ?? 0}</p>
+                    <p>
+                        商户数量：{merchantNum} 检查记录数量：{recordNum}
+                    </p>
                     <Button color="primary" size="mini" onClick={handleButtonClick}>
                         导入
                     </Button>
@@ -214,17 +266,10 @@ const Shop = () => {
                 }}
             />
             {/* 列表 */}
-            <div>
-                {console.log(merchant?.records)}
-                {merchant?.records?.length ? (
-                    <Collapse>
-                        {merchant?.records.map((item) => (
-                            <Collapse.Panel key={item.id} title={item.unit}>
-                                {item.unit}
-                            </Collapse.Panel>
-                        ))}
-                    </Collapse>
-                ) : null}
+            <div className="Export_list">
+                <AutoSizer>
+                    {({ width, height }) => <VirtualizedList rowCount={merchant?.records?.length ?? 0} rowRenderer={rowRenderer} width={width} height={height} rowHeight={60} overscanRowCount={10} />}
+                </AutoSizer>
             </div>
         </div>
     )
