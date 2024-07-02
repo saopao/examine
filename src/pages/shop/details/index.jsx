@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
-import { Image, SwipeAction, Toast, Button, Space, Popup, ImageUploader, Collapse, Modal } from 'antd-mobile/2x'
-import { merchantDetail, merchantImages, uploadFileMerchant, delMerchantImage, merchantDel } from '@api'
+import { Image, SwipeAction, Toast, Button, Space, Popup, ImageUploader, Collapse, Modal, Tag, ImageViewer } from 'antd-mobile/2x'
+import { merchantDetail, merchantImages, uploadFileMerchant, delMerchantImage, merchantDel, checkDel } from '@api'
 import { uploadFileToOSS } from '@utils/upload'
 
 import './index.scss'
@@ -14,6 +14,8 @@ const Meeting = () => {
     const location = useLocation()
     const { shopId } = useParams()
 
+    const imagesList = useRef()
+
     const [tabIndex, setTabIndex] = useState(0)
 
     const [visible, setVisible] = useState(false)
@@ -24,13 +26,21 @@ const Meeting = () => {
 
     const [images, setImages] = useState([])
 
+    const [visible2, setVisible2] = useState(false)
+
+    const [list, setList] = useState([])
+
     useEffect(() => {
+        getData()
+    }, [])
+
+    const getData = useCallback(() => {
         merchantDetail({ id: shopId }).then(({ success, data }) => {
             if (success) {
                 setDetails(data)
             }
         })
-    }, [])
+    }, [shopId])
 
     // 图片列表
     const getImages = useCallback(() => {
@@ -65,9 +75,10 @@ const Meeting = () => {
     // 获取class名
     const getClassName = (text) => {
         const colorMap = {
-            IN_RECTIFY: 'yellow',
-            NOT_RECTIFY: 'red',
-            PASS: 'green'
+            IN_RECTIFY: '#ffc107',
+            NOT_RECTIFY: '#dc3545',
+            PASS: '#28a745',
+            HAVING_RECTIFY: '#28a745'
         }
         return colorMap[text] || ''
     }
@@ -136,6 +147,24 @@ const Meeting = () => {
         })
     }
 
+    // 删除检查记录
+    const delCheck = (id) => {
+        Modal.confirm({
+            title: '确认操作',
+            content: '您确定要删除这条检查记录吗？',
+            confirmText: '确认',
+            cancelText: '取消',
+            onConfirm: () => {
+                checkDel(id).then(({ success, info }) => {
+                    Toast.show(info)
+                    if (success) {
+                        getData()
+                    }
+                })
+            }
+        })
+    }
+
     return (
         <div className="ShopDetails">
             <Image fit="cover" className="details_logo" src={details.image} />
@@ -186,7 +215,7 @@ const Meeting = () => {
                             <p>{item.uploadTime}</p>
                             <div className="ShopDetails_images_list">
                                 <Space wrap justify="start">
-                                    {item.images.map((ee) => (
+                                    {item.images.map((ee, ii) => (
                                         <SwipeAction
                                             onAction={() => {
                                                 delImage(ee.id)
@@ -200,7 +229,18 @@ const Meeting = () => {
                                                 }
                                             ]}
                                         >
-                                            <Image width={110} className="ShopDetails_images_image" fit="cover" src={ee.image} key={ee.id} />
+                                            <Image
+                                                onClick={() => {
+                                                    imagesList?.current.swipeTo(ii)
+                                                    setList(item.images.map((e) => e.image))
+                                                    setVisible2(true)
+                                                }}
+                                                width={110}
+                                                className="ShopDetails_images_image"
+                                                fit="cover"
+                                                src={ee.image}
+                                                key={ee.id}
+                                            />
                                         </SwipeAction>
                                     ))}
                                 </Space>
@@ -217,7 +257,7 @@ const Meeting = () => {
                                       key={item.id}
                                       title={
                                           <div className="ShopDetails_item">
-                                              <span className={getClassName(item.status)}></span>
+                                              <Tag color={getClassName(item.status)}>{item.statusName}</Tag>
                                               <p>{item.checkTypeName}</p>
                                               <p>{item.checkTime}</p>
                                           </div>
@@ -229,6 +269,9 @@ const Meeting = () => {
                                           </Button>
                                           <Button className="ShopDetails_item_btn" color="primary" size="mini">
                                               导出
+                                          </Button>
+                                          <Button onClick={() => delCheck(item.id)} color="danger" className="ShopDetails_item_btn" size="mini">
+                                              删除
                                           </Button>
                                           <Space direction="vertical">
                                               <p className="ShopDetails_list_p">
@@ -319,6 +362,15 @@ const Meeting = () => {
                     </Button>
                 </div>
             </Popup>
+            <ImageViewer.Multi
+                ref={imagesList}
+                images={list}
+                visible={visible2}
+                defaultIndex={1}
+                onClose={() => {
+                    setVisible2(false)
+                }}
+            />
         </div>
     )
 }

@@ -1,18 +1,24 @@
 import { useEffect, useRef, useState } from 'react'
 import SignatureCanvas from 'react-signature-canvas'
 import { Button, Form, Input, Space, Popup, ImageUploader, Toast, Image } from 'antd-mobile/2x'
-import { checkTypeList, checkUpdate } from '@api'
-import { useParams } from 'react-router-dom'
-import { parseTime } from '@utils/index'
+import { checkUpdate, checkTypeList } from '@api'
+import { useParams, useNavigate } from 'react-router-dom'
+import { parseInputDateTime, formatDateTimeForInput } from '@utils/index'
 import { uploadFileToOSS } from '@utils/upload'
 
 import './index.scss'
 
 const maxCount = 9
-const TAB = ['合格', '不合格']
+const TAB = [
+    { title: '合格', val: 'PASS' },
+    { title: '不合格', val: 'IN_RECTIFY' },
+    { title: '整改', val: 'HAVING_RECTIFY' }
+]
 
 function SignaturePad() {
     const { shopId } = useParams()
+    const navigate = useNavigate()
+
     const sigCanvas = useRef({})
     const sigCanvas2 = useRef({})
     const [visible, setVisible] = useState(false)
@@ -25,9 +31,9 @@ function SignaturePad() {
 
     const [typeIndex, setTypeIndex] = useState(0)
 
-    const [statusIndex, setStatusIndex] = useState(0)
+    const [status, setStatus] = useState('PASS')
 
-    const [checkTime, setCheckTime] = useState(parseTime(new Date(), '{y}-{m}-{d}'))
+    const [checkTime, setCheckTime] = useState(formatDateTimeForInput())
 
     const [sign1, setSign1] = useState('')
     const [sign2, setSign2] = useState('')
@@ -40,16 +46,21 @@ function SignaturePad() {
         checkTypeList().then(({ success, data }) => {
             if (success && data) {
                 setOptions(data)
-                setTypeIndex(data[0].id)
             }
-        })
-        // 渲染数据
-        const { checkTime: time, records, inspectedSign, inspectorsSign } = JSON.parse(localStorage.getItem('checkItem') || '{}')
+        }) // 渲染数据
+        const { checkTime: time, records, inspectedSign, inspectorsSign, status: _status, checkTypeList: _checkTypeList } = JSON.parse(localStorage.getItem('checkItem') || '{}')
         setSign1(inspectorsSign)
         setSign2(inspectedSign)
         setRecord(records)
-        setCheckTime(time.split(' ')[0])
+        setStatus(_status)
+        setTypeIndex(_checkTypeList[0]?.id)
+        console.log(_checkTypeList[0]?.id)
+        setCheckTime(formatDateTimeForInput(time))
     }, [])
+
+    useEffect(() => {
+        console.log(record)
+    }, [record])
 
     const fileInputRef = useRef(null)
     const fileInputRef2 = useRef(null)
@@ -123,21 +134,32 @@ function SignaturePad() {
 
     // 提交
     const submit = () => {
-        console.log(checkTime, typeIndex, statusIndex, sign1, sign2, record, options)
-        const { verifyId } = JSON.parse(localStorage.getItem('checkItem') || '{}')
         if (!sign1 || !sign2) {
             Toast.show('请完善要添加的数据~')
             return
         }
-        checkUpdate({
-            checkTime: `${checkTime} 00:01:00`,
+        const { id } = JSON.parse(localStorage.getItem('checkItem') || '{}')
+        let params = {
+            id,
+            checkTime: parseInputDateTime(checkTime),
             checkTypeIds: [typeIndex],
             inspectedSign: sign2,
             inspectorsSign: sign1,
             merchantId: shopId,
             records: record,
             rectifyDay: 7,
-            verifyId
+            status,
+        }
+        if (status === 'HAVING_RECTIFY') {
+            params.verifyId = id
+        } else {
+            params.verifyId = ''
+        }
+        checkUpdate(params).then(({ success, info }) => {
+            Toast.show(info)
+            if (success) {
+                navigate(-1)
+            }
         })
     }
 
@@ -187,7 +209,7 @@ function SignaturePad() {
             </div>
             <Form>
                 <Form.Item label="时间">
-                    <Input type="date" value={checkTime} onChange={setCheckTime} />
+                    <Input type="datetime-local" value={checkTime} onChange={(val) => setCheckTime(val)} />
                 </Form.Item>
                 <Form.Item label="检查类型">
                     <div className="Add_types">
@@ -200,9 +222,9 @@ function SignaturePad() {
                 </Form.Item>
                 <Form.Item label="检查状态">
                     <div className="Add_types">
-                        {TAB.map((e, i) => (
-                            <p onClick={() => setStatusIndex(i)} key={e} className={statusIndex === i ? 'active' : ''}>
-                                {e}
+                        {TAB.map((item) => (
+                            <p onClick={() => setStatus(item.val)} key={item.val} className={status === item.val ? 'active' : ''}>
+                                {item.title}
                             </p>
                         ))}
                     </div>
@@ -255,7 +277,7 @@ function SignaturePad() {
                 <Button color="primary" onClick={submit}>
                     保存
                 </Button>
-                {statusIndex ? (
+                {status !== 'PASS' ? (
                     <Button
                         color="warning"
                         onClick={() => {
@@ -263,7 +285,7 @@ function SignaturePad() {
                             setVisible(true)
                         }}
                     >
-                        添加违规记录
+                        添加图文描述
                     </Button>
                 ) : null}
             </div>

@@ -49,11 +49,8 @@
             display: flex;
             align-items: center;
             box-sizing: border-box;
-            span {
+            .adm-tag {
                 margin-right: 10px;
-                width: 20px;
-                height: 20px;
-                border-radius: 50%;
             }
             .green {
                 background: #28a745;

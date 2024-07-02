@@ -9,6 +9,7 @@ import Login from '@/pages/login'
 import Add from '@/pages/Shop/details/add'
 import Edit from '@/pages/Shop/details/edit'
 import EditMerchant from '@/pages/Shop/details/editMerchant'
+import BatchExport from '@/pages/Shop/export'
 
 const router = createBrowserRouter([
     {
@@ -21,7 +22,8 @@ const router = createBrowserRouter([
             { path: 'shop/:shopId', element: createElement(ShopDetails, {}, null) },
             { path: 'shop/:shopId/add', element: createElement(Add, {}, null) },
             { path: 'shop/:shopId/edit', element: createElement(Edit, {}, null) },
-            { path: 'shop/:shopId/editMerchant', element: createElement(EditMerchant, {}, null) }
+            { path: 'shop/:shopId/editMerchant', element: createElement(EditMerchant, {}, null) },
+            { path: 'exports', element: createElement(BatchExport, {}, null) }
         ]
     },
     {

@@ -55,6 +55,7 @@ const Shop = () => {
                         arr.push(item)
                     }
                 })
+                console.log(arr)
                 setCategories(arr)
                 setAddrData(transformOptions(addrArr))
             }
@@ -185,6 +186,9 @@ const Shop = () => {
                     <Button color="primary" size="mini" onClick={handleButtonClick}>
                         导入
                     </Button>
+                    <Button color="primary" size="mini" onClick={() => navigate('exports')}>
+                        批量导出
+                    </Button>
                 </div>
             </div>
             <Popup position="top" visible={filterVisible} onMaskClick={closeTypeModal} onClose={closeTypeModal} bodyStyle={typeModalStyle}>
@@ -199,15 +203,17 @@ const Shop = () => {
                         <div key={item.title}>
                             <p className="filter_title">{item.title}</p>
                             <div className="filter_list">
-                                {item.options.map((option) => (
-                                    <p
-                                        className={`${selections[item.title] && selections[item.title][option.option] ? 'active' : ''}`}
-                                        key={option.option}
-                                        onClick={() => handleSelect(item.title, option.option)}
-                                    >
-                                        {option.option}
-                                    </p>
-                                ))}
+                                {item.options.map((option) =>
+                                    option ? (
+                                        <p
+                                            className={`${selections[item.title] && selections[item.title][option.option] ? 'active' : ''}`}
+                                            key={option.option}
+                                            onClick={() => handleSelect(item.title, option.option)}
+                                        >
+                                            {option.option}
+                                        </p>
+                                    ) : null
+                                )}
                             </div>
                         </div>
                     ))}

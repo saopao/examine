@@ -123,3 +123,20 @@ export function checkUpdate(data) {
         data
     })
 }
+
+// 商家导出
+export function merchantExport(data) {
+    return request({
+        url: `/merchant/page/export`,
+        method: 'post',
+        data
+    })
+}
+
+// 删除检查记录 
+export function checkDel(id) {
+    return request({
+        url: `/check/del?id=${id}`,
+        method: 'post',
+    })
+}

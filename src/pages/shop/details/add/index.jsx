@@ -2,17 +2,23 @@ import { useEffect, useRef, useState } from 'react'
 import SignatureCanvas from 'react-signature-canvas'
 import { Button, Form, Input, Space, Popup, ImageUploader, Toast, Image } from 'antd-mobile/2x'
 import { checkSave, checkTypeList } from '@api'
-import { useParams } from 'react-router-dom'
-import { parseTime } from '@utils/index'
+import { useParams, useNavigate } from 'react-router-dom'
+import { parseInputDateTime, formatDateTimeForInput } from '@utils/index'
 import { uploadFileToOSS } from '@utils/upload'
 
 import './index.scss'
 
 const maxCount = 9
-const TAB = ['合格', '不合格']
+const TAB = [
+    { title: '合格', val: 'PASS' },
+    { title: '不合格', val: 'IN_RECTIFY' },
+    { title: '整改', val: 'HAVING_RECTIFY' }
+]
 
 function SignaturePad() {
     const { shopId } = useParams()
+    const navigate = useNavigate()
+
     const sigCanvas = useRef({})
     const sigCanvas2 = useRef({})
     const [visible, setVisible] = useState(false)
@@ -25,9 +31,9 @@ function SignaturePad() {
 
     const [typeIndex, setTypeIndex] = useState(0)
 
-    const [statusIndex, setStatusIndex] = useState(0)
+    const [status, setStatus] = useState('PASS')
 
-    const [checkTime, setCheckTime] = useState(parseTime(new Date(), '{y}-{m}-{d}'))
+    const [checkTime, setCheckTime] = useState(formatDateTimeForInput())
 
     const [sign1, setSign1] = useState('')
     const [sign2, setSign2] = useState('')
@@ -121,19 +127,24 @@ function SignaturePad() {
 
     // 提交
     const submit = () => {
-        console.log(checkTime, typeIndex, statusIndex, sign1, sign2, record, options)
         if (!sign1 || !sign2) {
             Toast.show('请完善要添加的数据~')
             return
         }
         checkSave({
-            checkTime: `${checkTime} 00:01:00`,
+            checkTime: parseInputDateTime(checkTime),
             checkTypeIds: [typeIndex],
             inspectedSign: sign2,
             inspectorsSign: sign1,
             merchantId: shopId,
             records: record,
-            rectifyDay: 7
+            rectifyDay: 7,
+            status
+        }).then(({ success, info }) => {
+            Toast.show(info)
+            if (success) {
+                navigate(-1)
+            }
         })
     }
 
@@ -154,7 +165,7 @@ function SignaturePad() {
     }
 
     const del = (index) => {
-        setRecord(prev => prev.filter((_, idx) => idx !== index));
+        setRecord((prev) => prev.filter((_, idx) => idx !== index))
     }
 
     return (
@@ -183,7 +194,7 @@ function SignaturePad() {
             </div>
             <Form>
                 <Form.Item label="时间">
-                    <Input type="date" value={checkTime} onChange={setCheckTime} />
+                    <Input type="datetime-local" value={checkTime} onChange={(val) => setCheckTime(val)} />
                 </Form.Item>
                 <Form.Item label="检查类型">
                     <div className="Add_types">
@@ -196,9 +207,9 @@ function SignaturePad() {
                 </Form.Item>
                 <Form.Item label="检查状态">
                     <div className="Add_types">
-                        {TAB.map((e, i) => (
-                            <p onClick={() => setStatusIndex(i)} key={e} className={statusIndex === i ? 'active' : ''}>
-                                {e}
+                        {TAB.map((item) => (
+                            <p onClick={() => setStatus(item.val)} key={item.val} className={status === item.val ? 'active' : ''}>
+                                {item.title}
                             </p>
                         ))}
                     </div>
@@ -232,8 +243,12 @@ function SignaturePad() {
                 {record.map((item, index) => (
                     <div className="Add_item" key={index}>
                         <div className="Add_item_text_box">
-                            <p>{index + 1}.{item.title}</p>
-                            <Button color="danger" size='mini' onClick={() => del(index)}>删除</Button>
+                            <p>
+                                {index + 1}.{item.title}
+                            </p>
+                            <Button color="danger" size="mini" onClick={() => del(index)}>
+                                删除
+                            </Button>
                         </div>
                         <Space wrap>
                             {item.imageList.map((e, i) => (
@@ -247,7 +262,7 @@ function SignaturePad() {
                 <Button color="primary" onClick={submit}>
                     保存
                 </Button>
-                {statusIndex ? (
+                {status !== 'PASS' ? (
                     <Button
                         color="warning"
                         onClick={() => {
@@ -255,7 +270,7 @@ function SignaturePad() {
                             setVisible(true)
                         }}
                     >
-                        添加违规记录
+                        添加图文描述
                     </Button>
                 ) : null}
             </div>

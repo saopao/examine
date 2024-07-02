@@ -1,3 +1,5 @@
+import { format, parseISO } from 'date-fns'
+
 // 组装地址数据
 export const transformOptions = (options) => {
     return options.map((item) => ({
@@ -78,4 +80,21 @@ export function getSelected(data) {
     }
 
     return selected
+}
+
+// 格式化 "YYYY-MM-DD HH:mm:ss" 为 "YYYY-MM-DDTHH:mm"
+export function formatDateTimeForInput(time = getCurrentBeijingTime()) {
+    const date = parseISO(time)
+    return format(date, "yyyy-MM-dd'T'HH:mm")
+}
+
+// 解析 "YYYY-MM-DDTHH:mm" 回 "YYYY-MM-DD HH:mm:ss"
+export function parseInputDateTime(time = getCurrentBeijingTime()) {
+    const date = parseISO(time)
+    return format(date, 'yyyy-MM-dd HH:mm:ss')
+}
+
+// 获取当前北京时间
+export function getCurrentBeijingTime() {
+    return format(new Date(), 'yyyy-MM-dd HH:mm:ss', { timeZone: 'Asia/Shanghai' })
 }
