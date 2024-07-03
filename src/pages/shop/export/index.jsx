@@ -196,6 +196,17 @@ const Shop = () => {
         )
     }
 
+    // 获取class名
+    const getClassName = (text) => {
+        const colorMap = {
+            IN_RECTIFY: '#ffc107',
+            NOT_RECTIFY: '#dc3545',
+            PASS: '#28a745',
+            HAVING_RECTIFY: '#28a745'
+        }
+        return colorMap[text] || ''
+    }
+
     return (
         <div className="Shop">
             <div className="Shop_head">
@@ -267,9 +278,102 @@ const Shop = () => {
             />
             {/* 列表 */}
             <div className="Export_list">
-                <AutoSizer>
+                <Collapse>
+                    {merchant?.records?.length
+                        ? merchant?.records.map((item) => (
+                              <Collapse.Panel
+                                  key={item.id}
+                                  title={
+                                      <div style={{ display: 'flex', alignItems: 'center' }}>
+                                          <Tag color="primary">{item.trade}</Tag>
+                                          <p style={{ marginLeft: '10px', fontFamily: '黑体' }}>{item.unit}</p>
+                                      </div>
+                                  }
+                              >
+                                  <Collapse>
+                                      {item?.verifyList?.length
+                                          ? item.verifyList.map((ee) => (
+                                                <Collapse.Panel
+                                                    key={ee.id}
+                                                    title={
+                                                        <>
+                                                            <div style={{ display: 'flex', alignItems: 'center' }}>
+                                                                <p style={{ marginRight: '5px', fontSize: '14px', fontFamily: '黑体', color: '#000', fontWeight: '400' }}>{ee.checkTypeName}</p>
+                                                                <Tag color={getClassName(ee.status)}>{ee.statusName}</Tag>
+                                                            </div>
+                                                            <p style={{ fontSize: '12px', fontFamily: '黑体', color: '#000', fontWeight: '400' }}>{ee.checkTime}</p>
+                                                        </>
+                                                    }
+                                                >
+                                                    <Space direction="vertical">
+                                                        <p className="ShopDetails_list_p">
+                                                            时间：<span>{ee.checkTime}</span>
+                                                        </p>
+                                                        <p className="ShopDetails_list_p">
+                                                            单位：<span>{item.unit}</span>
+                                                        </p>
+                                                        <p className="ShopDetails_list_p">
+                                                            负责人姓名：<span>{item.headName}</span>
+                                                        </p>
+                                                        <p className="ShopDetails_list_p">
+                                                            电话：<span>{item.headPhone}</span>
+                                                        </p>
+                                                        <p className="ShopDetails_list_p">
+                                                            单位地址：
+                                                            <span>
+                                                                {item.province}
+                                                                {item.city}
+                                                                {item.area}
+                                                                {item.village}
+                                                                {item.street}
+                                                            </span>
+                                                        </p>
+                                                        <p className="ShopDetails_list_p">
+                                                            行业类型：<span>{item.trade}</span>
+                                                        </p>
+                                                        <p className="ShopDetails_list_p">
+                                                            检查类型：<span>{ee.checkTypeName}</span>
+                                                        </p>
+                                                        <div className="ShopDetails_list_p">
+                                                            <p>检查人员（签名）：</p>
+                                                            <Image src={ee.inspectorsSign} fit="contain" width={120} height={40} />
+                                                        </div>
+                                                        <div className="ShopDetails_list_p">
+                                                            <p>被检查单位负责人（签名）：</p>
+                                                            <Image src={ee.inspectedSign} fit="contain" width={120} height={40} />
+                                                        </div>
+                                                        <p className="ShopDetails_list_p">
+                                                            限时整改时间：<span>{`${ee.rectifyDay}天` || '无'}</span>
+                                                        </p>
+                                                        <p className="ShopDetails_list_p">经查，存在以下问题：</p>
+                                                        {ee?.records?.length ? (
+                                                            ee.records.map((ee, ii) => (
+                                                                <div key={ii}>
+                                                                    <p className="ShopDetails_list_p" style={{ fontWeight: '400', marginBottom: '10px' }}>
+                                                                        {ii + 1}.{ee.title}
+                                                                    </p>
+                                                                    <Space wrap>
+                                                                        {ee.imageList.map((e, i) => (
+                                                                            <Image src={e} width={100} height={100} fit="cover" key={i} />
+                                                                        ))}
+                                                                    </Space>
+                                                                </div>
+                                                            ))
+                                                        ) : (
+                                                            <p className="ShopDetails_list_p">无</p>
+                                                        )}
+                                                    </Space>
+                                                </Collapse.Panel>
+                                            ))
+                                          : null}
+                                  </Collapse>
+                              </Collapse.Panel>
+                          ))
+                        : null}
+                </Collapse>
+                {/* <AutoSizer>
                     {({ width, height }) => <VirtualizedList rowCount={merchant?.records?.length ?? 0} rowRenderer={rowRenderer} width={width} height={height} rowHeight={60} overscanRowCount={10} />}
-                </AutoSizer>
+                </AutoSizer> */}
             </div>
         </div>
     )

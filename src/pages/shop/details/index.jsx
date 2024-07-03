@@ -3,6 +3,8 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { Image, SwipeAction, Toast, Button, Space, Popup, ImageUploader, Collapse, Modal, Tag, ImageViewer } from 'antd-mobile/2x'
 import { merchantDetail, merchantImages, uploadFileMerchant, delMerchantImage, merchantDel, checkDel } from '@api'
 import { uploadFileToOSS } from '@utils/upload'
+import { Document, Packer, Paragraph, TextRun } from 'docx'
+import mammoth from 'mammoth'
 
 import './index.scss'
 
@@ -13,6 +15,8 @@ const Meeting = () => {
     const navigate = useNavigate()
     const location = useLocation()
     const { shopId } = useParams()
+
+    const contentRef = useRef()
 
     const imagesList = useRef()
 
@@ -165,6 +169,65 @@ const Meeting = () => {
         })
     }
 
+    // 创建一个文本段落
+    function createTextParagraph(text) {
+        return new Paragraph({
+            children: [new TextRun(text)]
+        })
+    }
+
+    // 创建一个包含图片的段落
+    function createImageParagraph(imageData, width, height) {
+        return new Paragraph({
+            children: [
+                new ImageRun({
+                    data: imageData,
+                    transformation: {
+                        width,
+                        height
+                    }
+                })
+            ]
+        })
+    }
+
+    // 构建文档
+    function createDocument() {
+        const doc = new Document({
+            sections: [
+                {
+                    properties: {},
+                    children: [
+                        createTextParagraph('这是文档的第一个段落，包含一些文本。'),
+                        createImageParagraph('base64EncodedImageString', 300, 200),
+                        createTextParagraph('这是另一个文本段落，后面还有更多图片。'),
+                        createImageParagraph('anotherBase64EncodedImageString', 150, 100)
+                    ]
+                }
+            ]
+        })
+
+        return doc
+    }
+
+    // 下载文档
+    function downloadDocument() {
+        const doc = createDocument()
+        Packer.toBlob(doc).then((blob) => {
+            const url = URL.createObjectURL(blob)
+            const link = document.createElement('a')
+            link.href = url
+            link.download = 'example_with_multiple_parts.docx'
+            link.click()
+        })
+    }
+
+    // 导出
+    const ExportToWord = (item) => {
+        console.log(item)
+        downloadDocument()
+    }
+
     return (
         <div className="ShopDetails">
             <Image fit="cover" className="details_logo" src={details.image} />
@@ -267,13 +330,13 @@ const Meeting = () => {
                                           <Button onClick={() => edit(item)} className="ShopDetails_item_btn" color="primary" size="mini">
                                               编辑
                                           </Button>
-                                          <Button className="ShopDetails_item_btn" color="primary" size="mini">
+                                          <Button className="ShopDetails_item_btn" color="primary" size="mini" onClick={() => ExportToWord(item)}>
                                               导出
                                           </Button>
                                           <Button onClick={() => delCheck(item.id)} color="danger" className="ShopDetails_item_btn" size="mini">
                                               删除
                                           </Button>
-                                          <Space direction="vertical">
+                                          <Space direction="vertical" ref={contentRef}>
                                               <p className="ShopDetails_list_p">
                                                   时间：<span>{item.checkTime}</span>
                                               </p>

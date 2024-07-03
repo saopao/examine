@@ -147,7 +147,7 @@ function SignaturePad() {
             inspectorsSign: sign1,
             merchantId: shopId,
             records: record,
-            rectifyDay: 7,
+            rectifyDay: status === 'IN_RECTIFY' ? 7 : 0,
             status,
         }
         if (status === 'HAVING_RECTIFY') {
