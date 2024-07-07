@@ -133,10 +133,19 @@ export function merchantExport(data) {
     })
 }
 
-// 删除检查记录 
+// 删除检查记录
 export function checkDel(id) {
     return request({
         url: `/check/del?id=${id}`,
+        method: 'post'
+    })
+}
+
+// 导出word
+export function exportWord(data) {
+    return request({
+        url: 'merchant/export',
         method: 'post',
+        data
     })
 }

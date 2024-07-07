@@ -3,8 +3,8 @@ import { useEffect, useState, useRef, useMemo } from 'react'
 import { transformOptions, getSelected } from '@utils/index'
 import { useNavigate } from 'react-router-dom'
 import { FilterOutline } from 'antd-mobile-icons'
-import { merchantExport, searchList, merchantImport } from '@api'
-import { List as VirtualizedList, AutoSizer } from 'react-virtualized'
+import { merchantExport, searchList, exportWord } from '@api'
+import useFileDownloader from '@hooks/useFileDownloader'
 import './index.scss'
 
 const typeModalStyle = { height: '70vh', padding: '20px', boxSizing: 'border-box', borderRadius: '0 0 15px 15px' }
@@ -12,6 +12,8 @@ const Shop = () => {
     const navigate = useNavigate()
 
     const fileInputRef = useRef(null)
+
+    const { downloadFile, loading, error } = useFileDownloader()
 
     const [visible1, setVisible1] = useState(false)
 
@@ -138,62 +140,43 @@ const Shop = () => {
         setAddr([])
     }
 
-    // 批量导入
-    const handleFileChange = (event) => {
-        // 处理文件选择
-        const file = event.target.files[0]
-        const formData = new FormData()
-        formData.append('file', file)
-        console.log(file, formData.get('file'))
-        merchantImport(formData)
-    }
-
     const handleButtonClick = () => {
-        fileInputRef.current.click()
-    }
-
-    const rowRenderer = ({ index, key, style }) => {
-        const item = merchant?.records[index] || {}
-        return (
-            <div className="Export_item" key={key} style={style}>
-                <div className="Export_box">
-                    <Collapse>
-                        <Collapse.Panel
-                            key={item.id}
-                            title={
-                                <div className="Details_head">
-                                    <p>{item.unit}</p>
-                                </div>
-                            }
-                        >
-                            <div>
-                                <Space wrap>
-                                    {item.verifyList.map((ee, ii) => (
-                                        <p key={ii}>{ee.checkTypeName}</p>
-                                    ))}
-                                </Space>
-                                <h3>{item.checkTypeName}</h3>
-                            </div>
-                        </Collapse.Panel>
-                    </Collapse>
-
-                    {/* <Image src={item.image} fit="contain" width={70} height={70} />
-                    <div className="Shop_box_info">
-                        <div className="Shop_box_info_title">
-                            <p>{item.unit}</p>
-                        </div>
-                        <Tag fill="outline">{item.trade}</Tag>
-                        <p className="Shop_box_info_addr">
-                            {item.province}
-                            {item.city}
-                            {item.area}
-                            {item.village}
-                            {item.street}
-                        </p>
-                    </div> */}
-                </div>
-            </div>
-        )
+        Toast.show({
+            content: '正在导出~',
+            icon: 'loading',
+            duration: 0,
+            maskClickable: false
+        })
+        let a = getSelected(selections)
+        let params = {
+            keyword,
+            current: 1,
+            size: 10,
+            province: addr[0],
+            city: addr[1],
+            area: addr[2],
+            street: addr[3],
+            village: addr[4],
+            checkTimeStart: timeRange.startDate ? `${timeRange.startDate} 00:00:00` : '',
+            checkTimeEnd: timeRange.endDate ? `${timeRange.endDate} 23:59:59` : '',
+            statusName: a['检查状态']?.join(),
+            trade: a['行业类型']
+        }
+        try {
+            exportWord(params).then(({ success, data, info }) => {
+                Toast.clear()
+                if (success && data) {
+                    downloadFile(data)
+                } else {
+                    Toast.show({
+                        icon: 'fail',
+                        content: info
+                    })
+                }
+            })
+        } catch (err) {
+            console.error('Error fetching file URL:', err)
+        }
     }
 
     // 获取class名
@@ -263,8 +246,6 @@ const Shop = () => {
                     </div>
                 </div>
             </Popup>
-            {/* 上传 */}
-            <input type="file" style={{ display: 'none' }} ref={fileInputRef} onChange={handleFileChange} />
             {/* 三级联动 */}
             <Cascader
                 options={addrData}
@@ -371,9 +352,6 @@ const Shop = () => {
                           ))
                         : null}
                 </Collapse>
-                {/* <AutoSizer>
-                    {({ width, height }) => <VirtualizedList rowCount={merchant?.records?.length ?? 0} rowRenderer={rowRenderer} width={width} height={height} rowHeight={60} overscanRowCount={10} />}
-                </AutoSizer> */}
             </div>
         </div>
     )

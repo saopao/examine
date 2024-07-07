@@ -2,15 +2,16 @@ import { useState } from 'react'
 import { Input, Button, Toast } from 'antd-mobile/2x'
 import { login } from '@api'
 import { useNavigate } from 'react-router-dom'
+import CryptoJS from 'crypto-js';
 import './index.scss'
 
 const LoginForm = () => {
     const navigate = useNavigate()
 
-    const [account, setAccount] = useState('admin')
-    const [pass, setPass] = useState('e10adc3949ba59abbe56e057f20f883e')
+    const [account, setAccount] = useState('')
+    const [pass, setPass] = useState('')
     const submit = () => {
-        login({ phone: account, password: pass }).then(({ success, data, info }) => {
+        login({ phone: account, password: CryptoJS.MD5(pass).toString() }).then(({ success, data, info }) => {
             if (success) {
                 Toast.show({
                     content: '登录成功~'

@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { Image, SwipeAction, Toast, Button, Space, Popup, ImageUploader, Collapse, Modal, Tag, ImageViewer } from 'antd-mobile/2x'
-import { merchantDetail, merchantImages, uploadFileMerchant, delMerchantImage, merchantDel, checkDel } from '@api'
+import { merchantDetail, merchantImages, uploadFileMerchant, delMerchantImage, merchantDel, checkDel, exportWord } from '@api'
 import { uploadFileToOSS } from '@utils/upload'
-import { Document, Packer, Paragraph, TextRun } from 'docx'
-import mammoth from 'mammoth'
+import useFileDownloader from '@hooks/useFileDownloader'
 
 import './index.scss'
 
@@ -15,8 +14,6 @@ const Meeting = () => {
     const navigate = useNavigate()
     const location = useLocation()
     const { shopId } = useParams()
-
-    const contentRef = useRef()
 
     const imagesList = useRef()
 
@@ -33,6 +30,8 @@ const Meeting = () => {
     const [visible2, setVisible2] = useState(false)
 
     const [list, setList] = useState([])
+
+    const { downloadFile, loading, error } = useFileDownloader()
 
     useEffect(() => {
         getData()
@@ -169,63 +168,31 @@ const Meeting = () => {
         })
     }
 
-    // 创建一个文本段落
-    function createTextParagraph(text) {
-        return new Paragraph({
-            children: [new TextRun(text)]
-        })
-    }
-
-    // 创建一个包含图片的段落
-    function createImageParagraph(imageData, width, height) {
-        return new Paragraph({
-            children: [
-                new ImageRun({
-                    data: imageData,
-                    transformation: {
-                        width,
-                        height
-                    }
-                })
-            ]
-        })
-    }
-
-    // 构建文档
-    function createDocument() {
-        const doc = new Document({
-            sections: [
-                {
-                    properties: {},
-                    children: [
-                        createTextParagraph('这是文档的第一个段落，包含一些文本。'),
-                        createImageParagraph('base64EncodedImageString', 300, 200),
-                        createTextParagraph('这是另一个文本段落，后面还有更多图片。'),
-                        createImageParagraph('anotherBase64EncodedImageString', 150, 100)
-                    ]
-                }
-            ]
-        })
-
-        return doc
-    }
-
-    // 下载文档
-    function downloadDocument() {
-        const doc = createDocument()
-        Packer.toBlob(doc).then((blob) => {
-            const url = URL.createObjectURL(blob)
-            const link = document.createElement('a')
-            link.href = url
-            link.download = 'example_with_multiple_parts.docx'
-            link.click()
-        })
-    }
-
     // 导出
     const ExportToWord = (item) => {
-        console.log(item)
-        downloadDocument()
+        Toast.show({
+            content: '正在导出~',
+            icon: 'loading',
+            duration: 0,
+            maskClickable: false
+        })
+        let params = { keyword: '', current: 1, size: 10, checkTimeStart: '', checkTimeEnd: '', verifyId: item.id }
+
+        try {
+            exportWord(params).then(({ success, data, info }) => {
+                Toast.clear()
+                if (success && data) {
+                    downloadFile(data)
+                } else {
+                    Toast.show({
+                        icon: 'fail',
+                        content: info
+                    })
+                }
+            })
+        } catch (err) {
+            console.error('Error fetching file URL:', err)
+        }
     }
 
     return (
@@ -336,7 +303,7 @@ const Meeting = () => {
                                           <Button onClick={() => delCheck(item.id)} color="danger" className="ShopDetails_item_btn" size="mini">
                                               删除
                                           </Button>
-                                          <Space direction="vertical" ref={contentRef}>
+                                          <Space direction="vertical">
                                               <p className="ShopDetails_list_p">
                                                   时间：<span>{item.checkTime}</span>
                                               </p>
