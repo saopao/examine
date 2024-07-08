@@ -1,4 +1,4 @@
-import { SearchBar, Cascader, Image, Tag, Button, Popup, Toast, Collapse, Space } from 'antd-mobile/2x'
+import { SearchBar, Cascader, Image, Tag, Button, Popup, Toast, Collapse, Space } from 'antd-mobile'
 import { useEffect, useState, useRef, useMemo } from 'react'
 import { transformOptions, getSelected } from '@utils/index'
 import { useNavigate } from 'react-router-dom'
@@ -202,7 +202,7 @@ const Shop = () => {
                         商户数量：{merchantNum} 检查记录数量：{recordNum}
                     </p>
                     <Button color="primary" size="mini" onClick={handleButtonClick}>
-                        导入
+                        批量导出
                     </Button>
                 </div>
             </div>

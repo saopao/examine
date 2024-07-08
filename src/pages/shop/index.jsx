@@ -1,4 +1,4 @@
-import { SearchBar, Cascader, Image, Tag, Button, Popup, Toast } from 'antd-mobile/2x'
+import { SearchBar, Cascader, Image, Tag, Button, Popup, Toast } from 'antd-mobile'
 import { useEffect, useState, useRef } from 'react'
 import { transformOptions, getSelected } from '../../utils/index'
 import { List as VirtualizedList, AutoSizer } from 'react-virtualized'

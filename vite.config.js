@@ -23,7 +23,7 @@ export default defineConfig({
                     selectorBlackList: [], // 黑名单中的选择器将忽略转换
                     minPixelValue: 1, // 小于或等于`1px`不转换为视口单位
                     mediaQuery: false, // 允许在媒体查询中转换`px`
-                    exclude: [] // 忽略某些文件夹下的文件或特定文件
+                    exclude: /node_modules\/antd-mobile/ // 忽略某些文件夹下的文件或特定文件
                 })
             ]
         }

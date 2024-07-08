@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ImageUploader, Toast } from 'antd-mobile/2x'
+import { ImageUploader, Toast } from 'antd-mobile'
 import './index.scss'
 import { uploadFileToOSS } from '@utils/upload'
 

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Input, Button, Toast } from 'antd-mobile/2x'
+import { Input, Button, Toast } from 'antd-mobile'
 import { login } from '@api'
 import { useNavigate } from 'react-router-dom'
 import CryptoJS from 'crypto-js';

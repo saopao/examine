@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import SignatureCanvas from 'react-signature-canvas'
-import { Button, Form, Input, Space, Popup, ImageUploader, Toast, Image } from 'antd-mobile/2x'
+import { Button, Form, Input, Space, Popup, ImageUploader, Toast, Image } from 'antd-mobile'
 import { checkSave, checkTypeList } from '@api'
 import { useParams, useNavigate } from 'react-router-dom'
 import { parseInputDateTime, formatDateTimeForInput } from '@utils/index'

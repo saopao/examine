@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Outlet } from 'react-router-dom'
-import { FloatingBubble } from 'antd-mobile/2x'
+import { FloatingBubble } from 'antd-mobile'
 import { AppstoreOutline } from 'antd-mobile-icons'
 import Sidebar from '@comp/sidebar'
 

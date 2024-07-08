@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react'
-import { SafeArea, Collapse, Space, Image, ImageViewer, Tag } from 'antd-mobile/2x'
+import { SafeArea, Collapse, Space, Image, ImageViewer, Tag } from 'antd-mobile'
 import './index.scss'
 const Details = () => {
     const imageRef = useRef(null)

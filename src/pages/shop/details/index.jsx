@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
-import { Image, SwipeAction, Toast, Button, Space, Popup, ImageUploader, Collapse, Modal, Tag, ImageViewer } from 'antd-mobile/2x'
+import { Image, SwipeAction, Toast, Button, Space, Popup, ImageUploader, Collapse, Modal, Tag, ImageViewer } from 'antd-mobile'
 import { merchantDetail, merchantImages, uploadFileMerchant, delMerchantImage, merchantDel, checkDel, exportWord } from '@api'
 import { uploadFileToOSS } from '@utils/upload'
 import useFileDownloader from '@hooks/useFileDownloader'

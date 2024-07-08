@@ -1,6 +1,6 @@
 /* eslint-disable react/prop-types */
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Popup, Avatar, List } from 'antd-mobile/2x'
+import { Popup, Avatar, List } from 'antd-mobile'
 import './index.scss'
 
 const avatar = 'https://pzdsoss.pzds.com/user/head/20231017/20231017/7hnxBx'

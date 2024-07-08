@@ -1,4 +1,4 @@
-import { Form, Input, Cascader, Button, Image, Toast } from 'antd-mobile/2x'
+import { Form, Input, Cascader, Button, Image, Toast } from 'antd-mobile'
 import { useParams, useNavigate } from 'react-router-dom'
 import { merchantDetail, merchantSave, searchList } from '@api'
 import { transformOptions } from '@utils/index'
