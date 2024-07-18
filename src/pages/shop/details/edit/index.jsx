@@ -29,7 +29,7 @@ function SignaturePad() {
 
     const [options, setOptions] = useState([])
 
-    const [typeIndex, setTypeIndex] = useState(0)
+    const [typeIndex, setTypeIndex] = useState([])
 
     const [status, setStatus] = useState('PASS')
 
@@ -148,7 +148,7 @@ function SignaturePad() {
             merchantId: shopId,
             records: record,
             rectifyDay: status === 'IN_RECTIFY' ? 7 : 0,
-            status,
+            status
         }
         if (status === 'HAVING_RECTIFY') {
             params.verifyId = id
@@ -267,7 +267,7 @@ function SignaturePad() {
                         </div>
                         <Space wrap>
                             {item.imageList.map((e, i) => (
-                                <Image width={110} className="ShopDetails_images_image" fit="cover" src={e} key={i} />
+                                <Image width={110} fit="cover" src={e} key={i} />
                             ))}
                         </Space>
                     </div>

@@ -271,6 +271,9 @@ const Shop = () => {
                                       </div>
                                   }
                               >
+                                  <Button color="primary" size="mini" style={{ marginBottom: '10px' }} onClick={() => navigate(`/shop/${item.id}`)}>
+                                      跳转该商户
+                                  </Button>
                                   <Collapse>
                                       {item?.verifyList?.length
                                           ? item.verifyList.map((ee) => (

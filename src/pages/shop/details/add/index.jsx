@@ -29,7 +29,7 @@ function SignaturePad() {
 
     const [options, setOptions] = useState([])
 
-    const [typeIndex, setTypeIndex] = useState(0)
+    const [typeIndex, setTypeIndex] = useState([])
 
     const [status, setStatus] = useState('PASS')
 
@@ -46,7 +46,6 @@ function SignaturePad() {
         checkTypeList().then(({ success, data }) => {
             if (success && data) {
                 setOptions(data)
-                setTypeIndex(data[0].id)
             }
         })
     }, [])
@@ -133,7 +132,7 @@ function SignaturePad() {
         }
         checkSave({
             checkTime: parseInputDateTime(checkTime),
-            checkTypeIds: [typeIndex],
+            checkTypeIds: typeIndex,
             inspectedSign: sign2,
             inspectorsSign: sign1,
             merchantId: shopId,
@@ -199,7 +198,19 @@ function SignaturePad() {
                 <Form.Item label="检查类型">
                     <div className="Add_types">
                         {options.map((e) => (
-                            <p onClick={() => setTypeIndex(e.id)} key={e.id} className={typeIndex === e.id ? 'active' : ''}>
+                            <p
+                                onClick={() => {
+                                    setTypeIndex((prevArr) => {
+                                        if (prevArr.includes(e.id)) {
+                                            return prevArr.filter((currentId) => currentId !== e.id)
+                                        } else {
+                                            return [...prevArr, e.id]
+                                        }
+                                    })
+                                }}
+                                key={e.id}
+                                className={typeIndex.includes(e.id) ? 'active' : ''}
+                            >
                                 {e.name}
                             </p>
                         ))}
@@ -252,7 +263,7 @@ function SignaturePad() {
                         </div>
                         <Space wrap>
                             {item.imageList.map((e, i) => (
-                                <Image width={110} className="ShopDetails_images_image" fit="cover" src={e} key={i} />
+                                <Image width={110} fit="cover" src={e} key={i} />
                             ))}
                         </Space>
                     </div>

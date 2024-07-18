@@ -11,36 +11,45 @@
         top: 0;
         left: 0;
         z-index: 2;
-        height: 90px;
         border-top: 1px solid #dadada;
-        box-sizing: border-box;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 0 20vw;
         background: #fafbfc;
         box-shadow: 0 8px 6px -6px #dadada;
-        p {
-            font-size: 35px;
-            font-weight: bold;
+        box-sizing: border-box;
+        & > div:nth-child(1) {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20vw;
+            height: 90px;
+            p {
+                font-size: 35px;
+                font-weight: bold;
+            }
+            p.active {
+                color: #1677ff;
+                transition: all 0.2s ease-out;
+            }
+            span {
+                position: absolute;
+                bottom: 10px;
+                left: 22vw;
+                display: inline-block;
+                width: 100px;
+                height: 6px;
+                border-radius: 10px;
+                background: #1677ff;
+                transition: all 0.2s ease-out;
+            }
+            span.active {
+                left: 64vw;
+            }
         }
-        p.active {
-            color: #1677ff;
-            transition: all 0.2s ease-out;
-        }
-        span {
-            position: absolute;
-            bottom: 10px;
-            left: 22vw;
-            display: inline-block;
-            width: 100px;
-            height: 6px;
-            border-radius: 10px;
-            background: #1677ff;
-            transition: all 0.2s ease-out;
-        }
-        span.active {
-            left: 64vw;
+        & > div:nth-child(2) {
+            height: 60px;
+            .adm-button {
+                margin-left: 10px;
+            }
         }
     }
     .ShopDetails_list {
@@ -110,9 +119,38 @@
     .ShopDetails_images {
         padding: 0 20px 20px;
         box-sizing: border-box;
-        p {
-            margin: 20px 0;
-            font-size: 30px;
+        .ShopDetails_images_head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            p {
+                margin: 20px 0;
+                font-size: 30px;
+            }
+        }
+        .ShopDetails_images_box {
+            position: relative;
+            .ShopDetails_images_mask {
+                font-size: 30px;
+                color: #fff;
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba($color: #000000, $alpha: 0.8);
+                span {
+                    margin: 10px;
+                    display: inline-block;
+                    width: 30px;
+                    height: 30px;
+                    border: 4px solid #1677ff;
+                    border-radius: 50%;
+                }
+                span.active {
+                    background: #1677ff;
+                }
+            }
         }
     }
     .ShopDetails_btn {

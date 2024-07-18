@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
-import { Image, SwipeAction, Toast, Button, Space, Popup, ImageUploader, Collapse, Modal, Tag, ImageViewer } from 'antd-mobile'
+import { Image, Toast, Button, Space, Popup, ImageUploader, Collapse, Modal, Tag, ImageViewer } from 'antd-mobile'
 import { merchantDetail, merchantImages, uploadFileMerchant, delMerchantImage, merchantDel, checkDel, exportWord } from '@api'
 import { uploadFileToOSS } from '@utils/upload'
 import useFileDownloader from '@hooks/useFileDownloader'
+import axios from 'axios'
 
 import './index.scss'
 
@@ -31,7 +32,10 @@ const Meeting = () => {
 
     const [list, setList] = useState([])
 
-    const { downloadFile, loading, error } = useFileDownloader()
+    const [isSelect, setIsSelect] = useState(false)
+    const [selectList, setSelectList] = useState([])
+
+    const { downloadFile } = useFileDownloader()
 
     useEffect(() => {
         getData()
@@ -112,13 +116,22 @@ const Meeting = () => {
     }
 
     // 删除图片
-    const delImage = (id) => {
-        delMerchantImage(id).then(({ success, info }) => {
-            Toast.show(info)
-            if (success) {
-                getImages()
+    const delImage = () => {
+        Modal.confirm({
+            title: '确认操作',
+            content: '您确定要批量删除图片吗？',
+            confirmText: '确认',
+            cancelText: '取消',
+            onConfirm: () => {
+                console.log(selectList)
             }
         })
+        // delMerchantImage(id).then(({ success, info }) => {
+        //     Toast.show(info)
+        //     if (success) {
+        //         getImages()
+        //     }
+        // })
     }
 
     // 编辑
@@ -195,6 +208,43 @@ const Meeting = () => {
         }
     }
 
+    // 多选/取消多选
+    const selectChange = () => {
+        setIsSelect(!isSelect)
+    }
+
+    const selectFun = (image) => {
+        setSelectList((prevArr) => {
+            if (prevArr.includes(image)) {
+                return prevArr.filter((currentImage) => currentImage !== image)
+            } else {
+                return [...prevArr, image]
+            }
+        })
+    }
+
+    // 批量下载
+    const batchDownload = async () => {
+        console.log(selectList)
+        for (const url of selectList) {
+            try {
+                const response = await axios.get(url, {
+                    responseType: 'blob' // 设置响应类型为 blob，以便处理二进制文件
+                })
+
+                // 创建一个临时链接元素，设置 href 为 blob URL，并模拟点击以启动下载
+                const link = document.createElement('a')
+                link.href = window.URL.createObjectURL(new Blob([response.data]))
+                link.setAttribute('download', url.split('/').pop()) // 设置下载文件名为 URL 的最后一部分
+                document.body.appendChild(link)
+                link.click()
+                link.parentNode.removeChild(link) // 下载后从 DOM 中移除该元素
+            } catch (error) {
+                console.error('下载图片失败:', error)
+            }
+        }
+    }
+
     return (
         <div className="ShopDetails">
             <Image fit="cover" className="details_logo" src={details.image} />
@@ -231,50 +281,56 @@ const Meeting = () => {
                 </div>
             </div>
             <div className="tab_box">
-                {tab.map((e, i) => (
-                    <p className={tabIndex === i ? 'active' : ''} key={i} onClick={() => setTabIndex(i)}>
-                        {e}
-                    </p>
-                ))}
-                <span className={tabIndex ? 'active' : ''}></span>
+                <div>
+                    {tab.map((e, i) => (
+                        <p className={tabIndex === i ? 'active' : ''} key={i} onClick={() => setTabIndex(i)}>
+                            {e}
+                        </p>
+                    ))}
+                    <span className={tabIndex ? 'active' : ''}></span>
+                </div>
+                {tabIndex ? (
+                    <div>
+                        <Button color="primary" size="mini" onClick={selectChange}>
+                            {isSelect ? '取消' : ''}多选
+                        </Button>
+                        <Button color="primary" size="mini" onClick={batchDownload}>
+                            批量下载
+                        </Button>
+                        <Button color="danger" size="mini" onClick={delImage}>
+                            批量删除
+                        </Button>
+                    </div>
+                ) : null}
             </div>
             {tabIndex ? (
                 <div className="ShopDetails_images">
                     {images.map((item, index) => (
                         <div key={index}>
-                            <p>{item.uploadTime}</p>
-                            <div className="ShopDetails_images_list">
-                                <Space wrap justify="start">
-                                    {item.images.map((ee, ii) => (
-                                        <SwipeAction
-                                            onAction={() => {
-                                                delImage(ee.id)
-                                            }}
-                                            key={ee.id}
-                                            rightActions={[
-                                                {
-                                                    key: 'delete',
-                                                    text: '删除',
-                                                    color: 'danger'
-                                                }
-                                            ]}
-                                        >
-                                            <Image
-                                                onClick={() => {
-                                                    imagesList?.current.swipeTo(ii)
-                                                    setList(item.images.map((e) => e.image))
-                                                    setVisible2(true)
-                                                }}
-                                                width={110}
-                                                className="ShopDetails_images_image"
-                                                fit="cover"
-                                                src={ee.image}
-                                                key={ee.id}
-                                            />
-                                        </SwipeAction>
-                                    ))}
-                                </Space>
+                            <div className="ShopDetails_images_head">
+                                <p>{item.uploadTime}</p>
                             </div>
+                            <Space wrap justify="start">
+                                {item.images.map((ee, ii) => (
+                                    <div className="ShopDetails_images_box" key={ee.id}>
+                                        {isSelect ? (
+                                            <div className="ShopDetails_images_mask" onClick={() => selectFun(ee.image)}>
+                                                <span className={selectList.includes(ee.image) ? 'active' : ''}></span>
+                                            </div>
+                                        ) : null}
+                                        <Image
+                                            onClick={() => {
+                                                imagesList?.current.swipeTo(ii)
+                                                setList(item.images.map((e) => e.image))
+                                                setVisible2(true)
+                                            }}
+                                            width={110}
+                                            fit="cover"
+                                            src={ee.image}
+                                        />
+                                    </div>
+                                ))}
+                            </Space>
                         </div>
                     ))}
                 </div>
