@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Input, Button, Toast } from 'antd-mobile'
 import { login } from '@api'
 import { useNavigate } from 'react-router-dom'
-import CryptoJS from 'crypto-js';
+import CryptoJS from 'crypto-js'
 import './index.scss'
 
 const LoginForm = () => {
@@ -36,6 +36,9 @@ const LoginForm = () => {
                 <p>密码</p>
                 <div className="inp_box">
                     <Input onChange={(e) => setPass(e)} value={pass} placeholder="请输入密码" clearable />
+                </div>
+                <div className='Login_level'>
+                    
                 </div>
                 <Button onClick={submit} className="btn" color="primary">
                     登录
