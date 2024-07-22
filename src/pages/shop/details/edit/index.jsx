@@ -53,8 +53,7 @@ function SignaturePad() {
         setSign2(inspectedSign)
         setRecord(records)
         setStatus(_status)
-        setTypeIndex(_checkTypeList[0]?.id)
-        console.log(_checkTypeList[0]?.id)
+        setTypeIndex(_checkTypeList.map((e) => e.id))
         setCheckTime(formatDateTimeForInput(time))
     }, [])
 
@@ -142,7 +141,7 @@ function SignaturePad() {
         let params = {
             id,
             checkTime: parseInputDateTime(checkTime),
-            checkTypeIds: [typeIndex],
+            checkTypeIds: typeIndex,
             inspectedSign: sign2,
             inspectorsSign: sign1,
             merchantId: shopId,
@@ -214,7 +213,19 @@ function SignaturePad() {
                 <Form.Item label="检查类型">
                     <div className="Add_types">
                         {options.map((e) => (
-                            <p onClick={() => setTypeIndex(e.id)} key={e.id} className={typeIndex === e.id ? 'active' : ''}>
+                            <p
+                                onClick={() => {
+                                    setTypeIndex((prevArr) => {
+                                        if (prevArr.includes(e.id)) {
+                                            return prevArr.filter((currentId) => currentId !== e.id)
+                                        } else {
+                                            return [...prevArr, e.id]
+                                        }
+                                    })
+                                }}
+                                key={e.id}
+                                className={typeIndex.includes(e.id) ? 'active' : ''}
+                            >
                                 {e.name}
                             </p>
                         ))}
