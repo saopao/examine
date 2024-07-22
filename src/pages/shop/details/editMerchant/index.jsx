@@ -39,7 +39,8 @@ const EditMerchant = () => {
     const onFinish = (val) => {
         merchantSave({
             ...details,
-            ...val
+            ...val,
+            unitAddress: `${val.province}${val.city}${val.area}${val.village}${val.street}${val.address}`
         }).then(({ success, info }) => {
             Toast.show(info)
             if (success) {

@@ -1,14 +1,9 @@
 import { useEffect, useState, useRef, useCallback } from 'react'
-import { ImageUploader, Popup, Radio, Space, List, Image, Swiper, ImageViewer, Button, Toast } from 'antd-mobile'
-import { AddSquareOutline } from 'antd-mobile-icons'
-import { useLocation, useNavigate, useParams } from 'react-router-dom'
-import { merchantImages, uploadFileMerchant } from '@api'
+import { ImageUploader, Popup, Space, Image, Swiper, ImageViewer, Button, Toast, Modal } from 'antd-mobile'
+import { useNavigate, useParams } from 'react-router-dom'
+import { merchantImages, uploadFileMerchant, meetingDel } from '@api'
 import { uploadFileToOSS } from '@utils/upload'
 import './index.scss'
-
-const avatar = 'https://img0.baidu.com/it/u=1771695497,509598779&fm=253&app=138&size=w931&n=0&f=JPEG&fmt=auto?sec=1721667600&t=7b19fc78138d969a283d6a36fcbd7e80'
-
-const list = [avatar, avatar]
 
 const tab = ['详情', '图片列表']
 
@@ -20,7 +15,7 @@ const Meeting_details = () => {
 
     const [visible2, setVisible2] = useState(false)
 
-    const [tabIndex, setTabIndex] = useState(1)
+    const [tabIndex, setTabIndex] = useState(0)
 
     const [images, setImages] = useState([])
 
@@ -32,6 +27,17 @@ const Meeting_details = () => {
     const [visible, setVisible] = useState(false)
 
     const [fileList, setFileList] = useState([])
+
+    const [details, setDetails] = useState({})
+
+    const [level, setLevel] = useState(null)
+
+    useEffect(() => {
+        const obj = JSON.parse(localStorage.getItem('meetingItem') || '{}')
+        setDetails(obj)
+        const obj2 = JSON.parse(localStorage.getItem('userInfo') || '{}')
+        setLevel(obj2.level)
+    }, [])
 
     // 上传
     const upload = async (file) => {
@@ -94,6 +100,25 @@ const Meeting_details = () => {
         }
     }
 
+    const del = () => {
+        Modal.confirm({
+            title: '确认操作',
+            content: '您确定要删除此记录吗？',
+            confirmText: '确认',
+            cancelText: '取消',
+            onConfirm: () => {
+                meetingDel(details.id).then(({ success, info }) => {
+                    if (success) {
+                        Toast.show('删除成功~')
+                        navigate(-1)
+                    } else {
+                        Toast.show(info)
+                    }
+                })
+            }
+        })
+    }
+
     return (
         <div className="Meeting_details">
             <div className="Meeting_details_tab_box">
@@ -106,38 +131,47 @@ const Meeting_details = () => {
             </div>
             {!tabIndex ? (
                 <>
-                    <Swiper>
-                        {[1, 2, 3, 4].map((item) => (
-                            <Swiper.Item key={item}>
-                                <Image
-                                    height={250}
-                                    fit="cover"
-                                    src={avatar}
-                                    onClick={() => {
-                                        // imagesList?.current.swipeTo(ii)
-                                        // setList(item.images.map((e) => e.image))
-                                        setVisible2(true)
-                                    }}
-                                />
-                            </Swiper.Item>
-                        ))}
-                    </Swiper>
+                    {details.imagesList ? (
+                        <Swiper>
+                            {details.imagesList.map((item, index) => (
+                                <Swiper.Item key={item}>
+                                    <Image
+                                        height={250}
+                                        fit="cover"
+                                        src={item}
+                                        onClick={() => {
+                                            imagesList?.current.swipeTo(index)
+                                            setList(details.imagesList)
+                                            setVisible2(true)
+                                        }}
+                                    />
+                                </Swiper.Item>
+                            ))}
+                        </Swiper>
+                    ) : null}
+
                     <div className="Meeting_details_info">
-                        <div>
-                            <p>
-                                时间：<span>2024-12-12 </span>
-                            </p>
-                            <p>
-                                记录人员：<span>陈冠希</span>
-                            </p>
-                        </div>
+                        {level !== 3 ? (
+                            <Button onClick={() => navigate(`/meeting/add/${details.id}`)} style={{ margin: '10px 0' }} color="primary" size="mini">
+                                编辑
+                            </Button>
+                        ) : null}
+                        {level === 1 ? (
+                            <Button onClick={del} style={{ marginLeft: '10px' }} color="danger" size="mini">
+                                删除
+                            </Button>
+                        ) : null}
+                        <h2>{details.title}<span>（{details.type}）</span></h2>
+                        <h5>{details.content}</h5>
                         <p>
-                            地址：<span>成都市双流区海伦天麓三四区</span>
+                            时间：<span>{details.time}</span>
                         </p>
-                        <p>文案：</p>
-                        <span>
-                            这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案这是文案
-                        </span>
+                        <p>
+                            记录人员：<span>{details.person}</span>
+                        </p>
+                        <p>
+                            地址：<span>{details.address}</span>
+                        </p>
                     </div>
                 </>
             ) : (

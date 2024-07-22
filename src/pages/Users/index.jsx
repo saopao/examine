@@ -1,15 +1,11 @@
-import { useEffect, useState, useRef } from 'react'
-import { SearchBar, Dropdown, Radio, Space, List, SwipeAction, Toast } from 'antd-mobile'
-import { AddSquareOutline } from 'antd-mobile-icons'
-import { useNavigate } from 'react-router-dom'
-import { userPage, userSave } from '@api'
+import { useEffect, useState } from 'react'
+import { Modal, List, SwipeAction, Toast } from 'antd-mobile'
+import { userPage, userSave, userDel } from '@api'
 import './index.scss'
 
 const avatar = 'https://pzdsoss.pzds.com/user/head/20231017/20231017/7hnxBx'
 
 const Meeting = () => {
-    const navigate = useNavigate()
-
     const [list, setList] = useState([])
 
     useEffect(() => {
@@ -19,9 +15,9 @@ const Meeting = () => {
     const getData = () => {
         userPage({ current: 1, size: 100 }).then(({ data, info, success }) => {
             if (success && data) {
-                setList(data.records)
+                setList(data.records.filter((e) => e.level !== 1))
             } else {
-                Toast(info)
+                Toast.show(info)
             }
         })
     }
@@ -49,13 +45,31 @@ const Meeting = () => {
             case 'status':
                 userSave({ id: userId, status: value === 'DISABLED' ? 'ENABLED' : 'DISABLED' }).then(({ info, success }) => {
                     if (success) {
+                        Toast.show('操作成功~')
                         getData()
                     } else {
-                        Toast(info)
+                        Toast.show(info)
                     }
                 })
                 break
             case 'delete':
+                Modal.confirm({
+                    title: '确认操作',
+                    content: '您确定要删除此账号吗？',
+                    confirmText: '确认',
+                    cancelText: '取消',
+                    onConfirm: () => {
+                        userDel(userId).then(({ info, success }) => {
+                            if (success) {
+                                Toast.show('操作成功~')
+                                getData()
+                            } else {
+                                Toast.show(info)
+                            }
+                        })
+                    }
+                })
+
                 break
             default:
                 break
@@ -68,7 +82,9 @@ const Meeting = () => {
                 {list.map((item) => (
                     <SwipeAction key={item.id} rightActions={getActions(item)} onAction={onAction}>
                         <List.Item description={item.createTime}>
-                            <span style={{ fontWeight: 'bold' }}>{item.name}</span>
+                            <p style={{ fontWeight: 'bold', fontFamily: '黑体' }}>
+                                {item.name}（{item.phone}）
+                            </p>
                         </List.Item>
                     </SwipeAction>
                 ))}

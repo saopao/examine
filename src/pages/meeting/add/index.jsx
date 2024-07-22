@@ -1,10 +1,24 @@
-import { useEffect, useState, useRef } from 'react'
-import { AddSquareOutline } from 'antd-mobile-icons'
-import { Form, Input, Button, TextArea, ImageUploader } from 'antd-mobile'
+import { useEffect, useState } from 'react'
+import { Form, Input, Button, TextArea, ImageUploader, Toast } from 'antd-mobile'
 import { uploadFileToOSS } from '@utils/upload'
+import { meetingSave } from '@api'
+import { useNavigate, useParams } from 'react-router-dom'
 import './index.scss'
 const MeetingAdd = () => {
+    const navigate = useNavigate()
+    const { meetingId } = useParams()
+
     const [fileList, setFileList] = useState([])
+
+    const [form] = Form.useForm()
+
+    useEffect(() => {
+        if (meetingId) {
+            const obj = JSON.parse(localStorage.getItem('meetingItem') || '{}')
+            obj.imagesList = obj.imagesList.map((e) => ({ url: e }))
+            form.setFieldsValue(obj)
+        }
+    }, [meetingId])
 
     // 上传
     const upload = async (file) => {
@@ -17,12 +31,25 @@ const MeetingAdd = () => {
     }
 
     const onFinish = (values) => {
-        console.log(values)
+        values.imagesList = values.imagesList.map((e) => e.url)
+        meetingSave(values).then(({ success, info }) => {
+            if (success) {
+                Toast.show({
+                    content: '操作成功~'
+                })
+                navigate('/meeting')
+            } else {
+                Toast.show({
+                    content: info
+                })
+            }
+        })
     }
 
     return (
         <div className="MeetingAdd">
             <Form
+                form={form}
                 onFinish={onFinish}
                 footer={
                     <Button block type="submit" color="primary" size="large">
@@ -30,6 +57,9 @@ const MeetingAdd = () => {
                     </Button>
                 }
             >
+                <Form.Item name="id" label="ID" style={{ display: 'none' }}>
+                    <Input type="text" />
+                </Form.Item>
                 <Form.Item name="time" label="时间" rules={[{ required: true, message: '时间不能为空' }]}>
                     <Input type="date" placeholder="请选择时间" />
                 </Form.Item>
@@ -39,16 +69,16 @@ const MeetingAdd = () => {
                 <Form.Item name="type" label="类型" rules={[{ required: true, message: '类型不能为空' }]}>
                     <Input placeholder="请输入类型" />
                 </Form.Item>
-                <Form.Item name="recorder" label="记录人员" rules={[{ required: true, message: '记录人员不能为空' }]}>
+                <Form.Item name="person" label="记录人员" rules={[{ required: true, message: '记录人员不能为空' }]}>
                     <Input placeholder="请输入记录人员" />
                 </Form.Item>
-                <Form.Item name="addr" label="地址" rules={[{ required: true, message: '地址不能为空' }]}>
+                <Form.Item name="address" label="地址" rules={[{ required: true, message: '地址不能为空' }]}>
                     <Input placeholder="请输入地址" />
                 </Form.Item>
-                <Form.Item name="desc" label="文案" rules={[{ required: true, message: '文案不能为空' }]}>
+                <Form.Item name="content" label="文案" rules={[{ required: true, message: '文案不能为空' }]}>
                     <TextArea placeholder="请输入文案" maxLength={1000} rows={6} showCount />
                 </Form.Item>
-                <Form.Item name="images" label="图片" rules={[{ required: true, message: '图片不能为空' }]}>
+                <Form.Item name="imagesList" label="图片" rules={[{ required: true, message: '图片不能为空' }]}>
                     <ImageUploader
                         style={{ '--cell-size': '110px' }}
                         value={fileList}

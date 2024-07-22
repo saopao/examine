@@ -32,10 +32,8 @@ request.interceptors.response.use(
             return response.data
         } else {
             if (response.data.code === 'NOT_LOGGED_IN') {
-                console.log('说话')
                 window.location.href = '/login'
             }
-            console.log(response)
             return Promise.resolve(response.data || 'Error')
         }
     },

@@ -130,17 +130,18 @@ const Meeting = () => {
                 cancelText: '取消',
                 onConfirm: () => {
                     const ids = selectList.map((e) => e.id)
-                    console.log(ids)
-                    delMerchantImage({ ids }).then(({ success, info }) => {
+                    delMerchantImage(ids).then(({ success, info }) => {
                         Toast.show(info)
                         if (success) {
+                            setIsSelect(false)
+                            setSelectList([])
                             getImages()
                         }
                     })
                 }
             })
         } else {
-            Toast('至少选择一张图片~')
+            Toast.show('至少选择一张图片~')
         }
     }
 
@@ -226,6 +227,7 @@ const Meeting = () => {
 
     // 多选/取消多选
     const selectChange = () => {
+        setSelectList([])
         setIsSelect(!isSelect)
     }
 
@@ -373,7 +375,7 @@ const Meeting = () => {
                                       }
                                   >
                                       <div>
-                                          {level !== 3 ? (
+                                          {level !== 3 && item.status !== 'HAVING_RECTIFY' ? (
                                               <Button onClick={() => edit(item)} className="ShopDetails_item_btn" color="primary" size="mini">
                                                   编辑
                                               </Button>

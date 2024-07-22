@@ -14,7 +14,8 @@ const useNavigation = (visible) => {
         const defaultNavItems = [
             { name: '商店', path: '/' },
             { name: '会议', path: '/meeting' },
-            { name: '修改密码', path: '/update' }
+            { name: '修改密码', path: '/update' },
+            { name: '照片', path: '/photo' }
         ]
 
         const fetchUserInfo = () => {

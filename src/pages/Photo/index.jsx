@@ -1,38 +1,12 @@
-import { useState } from 'react'
-import { ImageUploader, Toast } from 'antd-mobile'
-import './index.scss'
-import { uploadFileToOSS } from '@utils/upload'
+import React from 'react'
+import WatermarkedImage from '@comp/WatermarkedImage' // 确保路径正确
 
-const maxCount = 9
-
-function SignaturePad() {
-    const [fileList, setFileList] = useState([])
-    const upload = async (file) => {
-        const { res } = await uploadFileToOSS({ file })
-        try {
-            return { url: res.requestUrls[0].split('?')[0] }
-        } catch (error) {
-            throw new Error(error)
-        }
-    }
-
+function App() {
     return (
-        <div className="Add">
-            <ImageUploader
-                style={{ '--cell-size': '110px' }}
-                value={fileList}
-                multiple
-                upload={upload}
-                maxCount={maxCount}
-                showUpload={fileList.length < maxCount}
-                onChange={setFileList}
-                onCountExceed={(exceed) => {
-                    Toast.show(`最多选择 ${maxCount} 张图片，你多选了 ${exceed} 张`)
-                }}
-            />
-            <p onClick={() => console.log(fileList)}>点击</p>
+        <div>
+            <WatermarkedImage src="http://verify-merchant.oss-cn-heyuan.aliyuncs.com/20240722_KrNYr83e.png" text1="12:12" />
         </div>
     )
 }
 
-export default SignaturePad
+export default App

@@ -32,7 +32,7 @@ const router = createBrowserRouter([
             { path: 'shop/:shopId/editMerchant', element: createElement(EditMerchant, {}, null) },
             { path: 'shop/addMerchant', element: createElement(AddMerchant, {}, null) },
             { path: 'exports', element: createElement(BatchExport, {}, null) },
-            { path: 'meeting/add', element: createElement(MeetingAdd, {}, null) },
+            { path: 'meeting/add/:meetingId?', element: createElement(MeetingAdd, {}, null) },
             { path: 'meeting/details/:meetingId', element: createElement(MeetingDetails, {}, null) },
             { path: 'users', element: createElement(Users, {}, null) },
             { path: 'shop/:shopId/rectification', element: createElement(Rectification, {}, null) }

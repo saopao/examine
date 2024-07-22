@@ -186,3 +186,46 @@ export function checkRectifySave(data) {
         data
     })
 }
+
+// 删除用户
+export function userDel(id) {
+    return request({
+        url: `user/del?id=${id}`,
+        method: 'post'
+    })
+}
+
+// 会议列表
+export function meetingPage(data) {
+    return request({
+        url: `meeting/page`,
+        method: 'post',
+        data
+    })
+}
+
+// 添加会议
+export function meetingSave(data) {
+    return request({
+        url: `meeting/save`,
+        method: 'post',
+        data
+    })
+}
+
+// 会议类型下拉
+export function meetingType(data) {
+    return request({
+        url: `meeting/type`,
+        method: 'get',
+        data
+    })
+}
+
+// 删除会议
+export function meetingDel(id) {
+    return request({
+        url: `meeting/del?id=${id}`,
+        method: 'post'
+    })
+}

@@ -1,14 +1,25 @@
 .Meeting_details {
     .Meeting_details_info {
         padding: 15px;
-        & > div {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
+        h2 {
+            margin-bottom: 20px;
+            span {
+                font-size: 25px;
+                color: #3a3a3a;
+            }
         }
-        p {
-            font-family: '黑体';
+        h5 {
             font-size: 30px;
+            line-height: 45px;
+            text-indent: 40px;
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+            font-weight: 400;
+        }
+        & > p {
+            text-align: right;
+            font-family: '黑体';
+            font-size: 25px;
             margin-bottom: 10px;
             span {
                 color: #3a3a3a;
