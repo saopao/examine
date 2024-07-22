@@ -1,7 +1,6 @@
-import { Form, Input, Cascader, Button, Image, Toast } from 'antd-mobile'
+import { Form, Input, Button, Image, Toast } from 'antd-mobile'
 import { useParams, useNavigate } from 'react-router-dom'
-import { merchantDetail, merchantSave, searchList } from '@api'
-import { transformOptions } from '@utils/index'
+import { merchantDetail, merchantSave } from '@api'
 import { useEffect, useState, useRef } from 'react'
 import { uploadFileToOSS } from '@utils/upload'
 import './index.scss'
@@ -13,32 +12,11 @@ const EditMerchant = () => {
 
     const [details, setDetails] = useState(null)
 
-    // 地址列表
-    const [addrData, setAddrData] = useState([])
-
-    const [visible, setVisible] = useState(false)
-
-    // 地址
-    const [addr, setAddr] = useState([])
-
     useEffect(() => {
         if (shopId) {
             merchantDetail({ id: shopId }).then(({ success, data }) => {
                 if (success) {
                     setDetails(data)
-                    setAddr([data.province, data.city, data.area, data.street, data.village])
-                }
-            })
-            // 地址
-            searchList().then(({ success, data }) => {
-                if (success) {
-                    let addrArr = []
-                    data.forEach((item) => {
-                        if (item.title === '地址') {
-                            addrArr = [...item.options]
-                        }
-                    })
-                    setAddrData(transformOptions(addrArr))
                 }
             })
         }
@@ -61,12 +39,7 @@ const EditMerchant = () => {
     const onFinish = (val) => {
         merchantSave({
             ...details,
-            ...val,
-            province: addr[0],
-            city: addr[1],
-            area: addr[2],
-            street: addr[3],
-            village: addr[4]
+            ...val
         }).then(({ success, info }) => {
             Toast.show(info)
             if (success) {
@@ -106,30 +79,31 @@ const EditMerchant = () => {
                     <Form.Item name="headPhone" label="电话">
                         <Input placeholder="请输入" />
                     </Form.Item>
-                    <Form.Item name="trade" label="行业类型">
+                    <Form.Item name="trade" label="行业类型" help="多个类型之间使用'/'隔开">
                         <Input placeholder="请输入" />
                     </Form.Item>
                     <Form.Header>地址信息：</Form.Header>
-                    <Form.Item>
-                        <p>{addr.join('-')}</p>
-                        <Button color="primary" size="mini" onClick={() => setVisible(true)}>
-                            更改地址
-                        </Button>
+                    <Form.Item name="province" label="一级">
+                        <Input placeholder="请输入" />
+                    </Form.Item>
+                    <Form.Item name="city" label="二级">
+                        <Input placeholder="请输入" />
+                    </Form.Item>
+                    <Form.Item name="area" label="三级">
+                        <Input placeholder="请输入" />
+                    </Form.Item>
+                    <Form.Item name="street" label="四级">
+                        <Input placeholder="请输入" />
+                    </Form.Item>
+                    <Form.Item name="village" label="五级">
+                        <Input placeholder="请输入" />
+                    </Form.Item>
+                    <Form.Item name="address" label="六级">
+                        <Input placeholder="请输入" />
                     </Form.Item>
                 </Form>
             ) : null}
             <input type="file" style={{ display: 'none' }} ref={fileInputRef} onChange={handleFileChange} />
-            <Cascader
-                options={addrData}
-                visible={visible}
-                onClose={() => {
-                    setVisible(false)
-                }}
-                onConfirm={(e) => {
-                    console.log(e)
-                    setAddr(e)
-                }}
-            />
         </div>
     )
 }

@@ -64,10 +64,11 @@ export function uploadFileMerchant(data) {
 }
 
 // 删除图片
-export function delMerchantImage(id) {
+export function delMerchantImage(data) {
     return request({
-        url: `/merchant/images/del?id=${id}`,
-        method: 'post'
+        url: `/merchant/images/del`,
+        method: 'post',
+        data
     })
 }
 

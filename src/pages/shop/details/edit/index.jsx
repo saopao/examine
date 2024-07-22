@@ -42,12 +42,17 @@ function SignaturePad() {
 
     const [record, setRecord] = useState([])
 
+    const [details, setDetails] = useState({})
+
     useEffect(() => {
         checkTypeList().then(({ success, data }) => {
             if (success && data) {
                 setOptions(data)
             }
-        }) // 渲染数据
+        })
+        // 渲染数据
+        const obj = JSON.parse(localStorage.getItem('merchantDetail') || '{}')
+        setDetails(obj)
         const { checkTime: time, records, inspectedSign, inspectorsSign, status: _status, checkTypeList: _checkTypeList } = JSON.parse(localStorage.getItem('checkItem') || '{}')
         setSign1(inspectorsSign)
         setSign2(inspectedSign)
@@ -187,23 +192,30 @@ function SignaturePad() {
             <div className="Add_info">
                 <div>
                     <p>单位：</p>
-                    <p>京东物流</p>
+                    <p>{details.unit}</p>
                 </div>
                 <div>
                     <p>负责人：</p>
-                    <p>陈冠希</p>
+                    <p>{details.headName}</p>
                 </div>
                 <div>
                     <p>电话：</p>
-                    <p>18888888888</p>
+                    <p>{details.headPhone}</p>
                 </div>
                 <div>
                     <p>行业类型：</p>
-                    <p>通讯</p>
+                    <p>{details.trade}</p>
                 </div>
                 <div>
                     <p>单位地址：</p>
-                    <p>四川省成都市双流区四川省成都市双流区四川省成都市双流区四川省成都市双流区</p>
+                    <p>
+                        {details.province}
+                        {details.city}
+                        {details.area}
+                        {details.village}
+                        {details.street}
+                        {details.address}
+                    </p>
                 </div>
             </div>
             <Form>

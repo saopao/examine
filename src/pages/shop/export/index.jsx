@@ -310,6 +310,7 @@ const Shop = () => {
                                                                 {item.area}
                                                                 {item.village}
                                                                 {item.street}
+                                                                {item.address}
                                                             </span>
                                                         </p>
                                                         <p className="ShopDetails_list_p">

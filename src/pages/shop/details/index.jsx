@@ -37,14 +37,19 @@ const Meeting = () => {
 
     const { downloadFile } = useFileDownloader()
 
+    const [level, setLevel] = useState(null)
+
     useEffect(() => {
         getData()
+        const obj = JSON.parse(localStorage.getItem('userInfo') || '{}')
+        setLevel(obj.level)
     }, [])
 
     const getData = useCallback(() => {
         merchantDetail({ id: shopId }).then(({ success, data }) => {
             if (success) {
                 setDetails(data)
+                localStorage.setItem('merchantDetail', JSON.stringify(data))
             }
         })
     }, [shopId])
@@ -117,21 +122,26 @@ const Meeting = () => {
 
     // 删除图片
     const delImage = () => {
-        Modal.confirm({
-            title: '确认操作',
-            content: '您确定要批量删除图片吗？',
-            confirmText: '确认',
-            cancelText: '取消',
-            onConfirm: () => {
-                console.log(selectList)
-            }
-        })
-        // delMerchantImage(id).then(({ success, info }) => {
-        //     Toast.show(info)
-        //     if (success) {
-        //         getImages()
-        //     }
-        // })
+        if (selectList.length) {
+            Modal.confirm({
+                title: '确认操作',
+                content: '您确定要批量删除图片吗？',
+                confirmText: '确认',
+                cancelText: '取消',
+                onConfirm: () => {
+                    const ids = selectList.map((e) => e.id)
+                    console.log(ids)
+                    delMerchantImage({ ids }).then(({ success, info }) => {
+                        Toast.show(info)
+                        if (success) {
+                            getImages()
+                        }
+                    })
+                }
+            })
+        } else {
+            Toast('至少选择一张图片~')
+        }
     }
 
     // 编辑
@@ -213,12 +223,14 @@ const Meeting = () => {
         setIsSelect(!isSelect)
     }
 
-    const selectFun = (image) => {
+    const selectFun = (imageObj) => {
+        console.log(imageObj, selectList)
         setSelectList((prevArr) => {
-            if (prevArr.includes(image)) {
-                return prevArr.filter((currentImage) => currentImage !== image)
+            const imageIndex = prevArr.findIndex((img) => img.id === imageObj.id)
+            if (imageIndex !== -1) {
+                return prevArr.filter((currentImage) => currentImage.id !== imageObj.id)
             } else {
-                return [...prevArr, image]
+                return [...prevArr, imageObj]
             }
         })
     }
@@ -269,16 +281,19 @@ const Meeting = () => {
                         {details.area}
                         {details.village}
                         {details.street}
+                        {details.address}
                     </span>
                 </p>
-                <div className="ShopDetails_info_btns">
-                    <Button color="primary" size="mini" onClick={editShop}>
-                        编辑商户
-                    </Button>
-                    <Button color="danger" size="mini" onClick={delShop}>
-                        删除商户
-                    </Button>
-                </div>
+                {level === 1 ? (
+                    <div className="ShopDetails_info_btns">
+                        <Button color="primary" size="mini" onClick={editShop}>
+                            编辑商户
+                        </Button>
+                        <Button color="danger" size="mini" onClick={delShop}>
+                            删除商户
+                        </Button>
+                    </div>
+                ) : null}
             </div>
             <div className="tab_box">
                 <div>
@@ -297,9 +312,11 @@ const Meeting = () => {
                         <Button color="primary" size="mini" onClick={batchDownload}>
                             批量下载
                         </Button>
-                        <Button color="danger" size="mini" onClick={delImage}>
-                            批量删除
-                        </Button>
+                        {level !== 3 ? (
+                            <Button color="danger" size="mini" onClick={delImage}>
+                                批量删除
+                            </Button>
+                        ) : null}
                     </div>
                 ) : null}
             </div>
@@ -314,8 +331,8 @@ const Meeting = () => {
                                 {item.images.map((ee, ii) => (
                                     <div className="ShopDetails_images_box" key={ee.id}>
                                         {isSelect ? (
-                                            <div className="ShopDetails_images_mask" onClick={() => selectFun(ee.image)}>
-                                                <span className={selectList.includes(ee.image) ? 'active' : ''}></span>
+                                            <div className="ShopDetails_images_mask" onClick={() => selectFun(ee)}>
+                                                <span className={selectList.some((img) => img.id === ee.id) ? 'active' : ''}></span>
                                             </div>
                                         ) : null}
                                         <Image
@@ -350,15 +367,19 @@ const Meeting = () => {
                                       }
                                   >
                                       <div>
-                                          <Button onClick={() => edit(item)} className="ShopDetails_item_btn" color="primary" size="mini">
-                                              编辑
-                                          </Button>
+                                          {level !== 3 ? (
+                                              <Button onClick={() => edit(item)} className="ShopDetails_item_btn" color="primary" size="mini">
+                                                  编辑
+                                              </Button>
+                                          ) : null}
                                           <Button className="ShopDetails_item_btn" color="primary" size="mini" onClick={() => ExportToWord(item)}>
                                               导出
                                           </Button>
-                                          <Button onClick={() => delCheck(item.id)} color="danger" className="ShopDetails_item_btn" size="mini">
-                                              删除
-                                          </Button>
+                                          {level !== 3 ? (
+                                              <Button onClick={() => delCheck(item.id)} color="danger" className="ShopDetails_item_btn" size="mini">
+                                                  删除
+                                              </Button>
+                                          ) : null}
                                           <Space direction="vertical">
                                               <p className="ShopDetails_list_p">
                                                   时间：<span>{item.checkTime}</span>
@@ -380,6 +401,7 @@ const Meeting = () => {
                                                       {details.area}
                                                       {details.village}
                                                       {details.street}
+                                                      {details.address}
                                                   </span>
                                               </p>
                                               <p className="ShopDetails_list_p">

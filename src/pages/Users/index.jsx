@@ -17,7 +17,7 @@ const Meeting = () => {
     }, [])
 
     const getData = () => {
-        userPage({ action: {} }).then(({ data, info, success }) => {
+        userPage({ current: 1, size: 100 }).then(({ data, info, success }) => {
             if (success && data) {
                 setList(data.records)
             } else {

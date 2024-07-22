@@ -17,7 +17,6 @@ const LoginForm = () => {
             { label: '三级', value: 3 }
         ],
         2: [
-            { label: '二级', value: 2 },
             { label: '三级', value: 3 }
         ]
     }

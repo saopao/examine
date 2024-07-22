@@ -42,6 +42,8 @@ const Shop = () => {
     // 关键词
     const [keyword, setKeyword] = useState('')
 
+    const [level, setLevel] = useState(null)
+
     useEffect(() => {
         searchList().then(({ success, data }) => {
             if (success) {
@@ -60,6 +62,8 @@ const Shop = () => {
             }
         })
         getData()
+        const obj = JSON.parse(localStorage.getItem('userInfo') || '{}')
+        setLevel(obj.level)
     }, [])
 
     const handleSelect = (categoryID, optionID) => {
@@ -195,7 +199,7 @@ const Shop = () => {
     return (
         <div className="Shop">
             <div className="Shop_head">
-                <AddSquareOutline onClick={() => navigate('shop/addMerchant')} fontSize={25} />
+                {level === 1 ? <AddSquareOutline onClick={() => navigate('shop/addMerchant')} fontSize={25} /> : null}
                 <div className="Shop_head_box">
                     <SearchBar onChange={setKeyword} onBlur={getData} value={keyword} placeholder="请输入店铺名称" />
                 </div>
