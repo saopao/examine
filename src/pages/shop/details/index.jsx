@@ -150,6 +150,12 @@ const Meeting = () => {
         navigate(`${location.pathname}/edit`)
     }
 
+    // 整改
+    const rectification = (item) => {
+        localStorage.setItem('checkItem', JSON.stringify(item))
+        navigate(`${location.pathname}/rectification`)
+    }
+
     // 编辑商户
     const editShop = () => {
         navigate(`${location.pathname}/editMerchant`)
@@ -375,6 +381,12 @@ const Meeting = () => {
                                           <Button className="ShopDetails_item_btn" color="primary" size="mini" onClick={() => ExportToWord(item)}>
                                               导出
                                           </Button>
+                                          {item.status === 'IN_RECTIFY' ? (
+                                              <Button className="ShopDetails_item_btn" color="warning" size="mini" onClick={() => rectification(item)}>
+                                                  整改
+                                              </Button>
+                                          ) : null}
+
                                           {level !== 3 ? (
                                               <Button onClick={() => delCheck(item.id)} color="danger" className="ShopDetails_item_btn" size="mini">
                                                   删除
@@ -422,6 +434,7 @@ const Meeting = () => {
                                                   限时整改时间：<span>{`${item.rectifyDay}天` || '无'}</span>
                                               </p>
                                               <p className="ShopDetails_list_p">经查，存在以下问题：</p>
+                                              {item?.rectifyRecords?.length ? <p className="ShopDetails_list_p">整改前：</p> : null}
                                               {item?.records?.length ? (
                                                   item.records.map((ee, ii) => (
                                                       <div key={ii}>
@@ -438,6 +451,21 @@ const Meeting = () => {
                                               ) : (
                                                   <p className="ShopDetails_list_p">无</p>
                                               )}
+                                              {item?.rectifyRecords?.length ? <p className="ShopDetails_list_p">整改后：</p> : null}
+                                              {item?.rectifyRecords?.length
+                                                  ? item.rectifyRecords.map((ee, ii) => (
+                                                        <div key={ii}>
+                                                            <p className="ShopDetails_list_p" style={{ fontWeight: '400', marginBottom: '10px' }}>
+                                                                {ii + 1}.{ee.title}
+                                                            </p>
+                                                            <Space wrap>
+                                                                {ee.imageList.map((e, i) => (
+                                                                    <Image src={e} width={100} height={100} fit="cover" key={i} />
+                                                                ))}
+                                                            </Space>
+                                                        </div>
+                                                    ))
+                                                  : null}
                                           </Space>
                                       </div>
                                   </Collapse.Panel>

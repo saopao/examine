@@ -177,3 +177,12 @@ export function userPage(data) {
         data
     })
 }
+
+// 添加整改记录
+export function checkRectifySave(data) {
+    return request({
+        url: 'check/rectify/save',
+        method: 'post',
+        data
+    })
+}

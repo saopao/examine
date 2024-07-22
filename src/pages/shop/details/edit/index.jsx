@@ -12,7 +12,6 @@ const maxCount = 9
 const TAB = [
     { title: '合格', val: 'PASS' },
     { title: '不合格', val: 'IN_RECTIFY' },
-    { title: '整改', val: 'HAVING_RECTIFY' }
 ]
 
 function SignaturePad() {
@@ -138,10 +137,6 @@ function SignaturePad() {
 
     // 提交
     const submit = () => {
-        if (!sign1 || !sign2) {
-            Toast.show('请完善要添加的数据~')
-            return
-        }
         const { id } = JSON.parse(localStorage.getItem('checkItem') || '{}')
         let params = {
             id,
@@ -153,11 +148,6 @@ function SignaturePad() {
             records: record,
             rectifyDay: status === 'IN_RECTIFY' ? 7 : 0,
             status
-        }
-        if (status === 'HAVING_RECTIFY') {
-            params.verifyId = id
-        } else {
-            params.verifyId = ''
         }
         checkUpdate(params).then(({ success, info }) => {
             Toast.show(info)
@@ -263,7 +253,7 @@ function SignaturePad() {
                         手动上传
                     </Button>
                 </div>
-                {sign1 ? <Image className="sign_img" width={300} fit="cover" src={sign1} /> : null}
+                {sign1 ? <Image className="sign_img" height={100} src={sign1} /> : null}
             </div>
             <div className="Add_box">
                 <div className="Add_title">
@@ -275,7 +265,7 @@ function SignaturePad() {
                         手动上传
                     </Button>
                 </div>
-                {sign2 ? <Image className="sign_img" width={300} fit="cover" src={sign2} /> : null}
+                {sign2 ? <Image className="sign_img" height={100} src={sign2} /> : null}
             </div>
             <div className="Add_list">
                 {record.map((item, index) => (
