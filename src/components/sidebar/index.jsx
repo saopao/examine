@@ -1,26 +1,54 @@
 /* eslint-disable react/prop-types */
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Popup, Avatar, List } from 'antd-mobile'
+import { Popup, List } from 'antd-mobile'
 import './index.scss'
+import { useEffect, useState } from 'react'
 
-const avatar = 'https://pzdsoss.pzds.com/user/head/20231017/20231017/7hnxBx'
-const avatarStyle = { '--size': '50px', '--border-radius': '50%' }
+const useNavigation = (visible) => {
+    const [navItems, setNavItems] = useState([])
+    const [userInfo, setUserInfo] = useState({})
+
+    useEffect(() => {
+        if (!visible) return
+
+        const defaultNavItems = [
+            { name: '商店', path: '/' },
+            { name: '会议', path: '/meeting' },
+            { name: '修改密码', path: '/update' }
+        ]
+
+        const fetchUserInfo = () => {
+            try {
+                const storedInfo = localStorage.getItem('userInfo')
+                const info = storedInfo ? JSON.parse(storedInfo) : {}
+                setUserInfo(info)
+                return info
+            } catch (error) {
+                console.error('Failed to parse user info from localStorage:', error)
+                return {}
+            }
+        }
+
+        const info = fetchUserInfo()
+        const navItems = [...defaultNavItems, ...(info.level === 3 ? [] : [{ name: '创建用户', path: '/add' }]), ...(info.level === 1 ? [{ name: '用户列表', path: '/users' }] : [])]
+        setNavItems(navItems)
+    }, [visible])
+
+    return { userInfo, navItems }
+}
 
 const Sidebar = ({ visible, setVisible }) => {
     const navigate = useNavigate()
     const location = useLocation()
-    const navItems = [
-        { name: '商店', path: '/' },
-        { name: '会议', path: '/meeting' },
-        { name: '拍照', path: '/photo' }
-    ]
+
+    const { userInfo, navItems } = useNavigation(visible)
 
     return (
         <Popup position="left" visible={visible} onMaskClick={() => setVisible(false)} onClose={() => setVisible(false)} bodyStyle={{ width: '70vw' }}>
             <div className="App_menu">
                 <div className="App_menu_head">
-                    <Avatar src={avatar} style={avatarStyle} />
-                    <p>陈冠希</p>
+                    <p>{userInfo.name}</p>
+                    <p>level：{userInfo.level}</p>
                 </div>
                 <List>
                     {navItems.map((route) => (
@@ -37,6 +65,15 @@ const Sidebar = ({ visible, setVisible }) => {
                             {route.name}
                         </List.Item>
                     ))}
+                    <List.Item
+                        onClick={() => {
+                            localStorage.setItem('userInfo', '')
+                            navigate('/login')
+                            setVisible(false)
+                        }}
+                    >
+                        退出登录
+                    </List.Item>
                 </List>
             </div>
         </Popup>

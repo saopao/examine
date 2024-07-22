@@ -3,7 +3,7 @@ import { useEffect, useState, useRef } from 'react'
 import { transformOptions, getSelected } from '../../utils/index'
 import { List as VirtualizedList, AutoSizer } from 'react-virtualized'
 import { useNavigate } from 'react-router-dom'
-import { FilterOutline } from 'antd-mobile-icons'
+import { FilterOutline, AddSquareOutline } from 'antd-mobile-icons'
 import { merchantList, searchList, merchantImport } from '@api'
 import './index.scss'
 
@@ -55,7 +55,6 @@ const Shop = () => {
                         arr.push(item)
                     }
                 })
-                console.log(arr)
                 setCategories(arr)
                 setAddrData(transformOptions(addrArr))
             }
@@ -81,6 +80,19 @@ const Shop = () => {
             }))
         }
     }
+
+    const getColor = (val) => {
+        let color = ''
+        if (val === 1) {
+            color = '#FF0000' // 红色
+        } else if (val === 2) {
+            color = '#FFFF00' // 黄色
+        } else {
+            color = '#0000FF' // 蓝色
+        }
+        return color
+    }
+
     // 列表组件
     const rowRenderer = ({ index, key, style }) => {
         const item = merchant?.records[index] || {}
@@ -92,7 +104,13 @@ const Shop = () => {
                         <div className="Shop_box_info_title">
                             <p>{item.unit}</p>
                         </div>
-                        <Tag fill="outline">{item.trade}</Tag>
+                        <Tag color={getColor(item.riskLevel)}>风险等级</Tag>
+                        {item.trade.split('/').map((e) => (
+                            <Tag key={e} color="primary">
+                                {e}
+                            </Tag>
+                        ))}
+
                         <p className="Shop_box_info_addr">
                             {item.province}
                             {item.city}
@@ -177,10 +195,12 @@ const Shop = () => {
     return (
         <div className="Shop">
             <div className="Shop_head">
+                <AddSquareOutline onClick={() => navigate('shop/addMerchant')} fontSize={25} />
                 <div className="Shop_head_box">
                     <SearchBar onChange={setKeyword} onBlur={getData} value={keyword} placeholder="请输入店铺名称" />
                 </div>
                 <FilterOutline fontSize={25} onClick={() => setFilterVisible(true)} />
+
                 <div className="Shop_head_title">
                     <p>数量：{merchant?.total ?? 0}</p>
                     <Button color="primary" size="mini" onClick={handleButtonClick}>

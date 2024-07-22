@@ -149,3 +149,30 @@ export function exportWord(data) {
         data
     })
 }
+
+// 修改密码
+export function updatePsw(data) {
+    return request({
+        url: 'password/update',
+        method: 'post',
+        data
+    })
+}
+
+// 新建用户
+export function userSave(data) {
+    return request({
+        url: 'user/save',
+        method: 'post',
+        data
+    })
+}
+
+// 用户列表
+export function userPage(data) {
+    return request({
+        url: 'user/page',
+        method: 'post',
+        data
+    })
+}

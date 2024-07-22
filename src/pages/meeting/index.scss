@@ -1,0 +1,31 @@
+.Meeting {
+    .Meeting_head {
+        position: sticky;
+        top: 0;
+        left: 0;
+        width: 100%;
+        padding: 10px 20px 10px 0;
+        background: #fff;
+        box-sizing: border-box;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        box-shadow: 0 8px 6px -6px #999;
+        .Meeting_head_box {
+            margin-right: 10px;
+            flex: 1;
+            height: 100%;
+        }
+        .Meeting_head_title {
+            position: absolute;
+            bottom: 5px;
+            left: 20px;
+            display: flex;
+            align-items: center;
+
+            .adm-button {
+                margin-left: 10px;
+            }
+        }
+    }
+}

@@ -6,10 +6,16 @@ import Shop from '@pages/Shop/index'
 import Photo from '@/pages/Photo/index'
 import ShopDetails from '@/pages/Shop/details'
 import Login from '@/pages/login'
+import AddLogin from '@/pages/login/add'
+import updatePsw from '@/pages/login/update'
 import Add from '@/pages/Shop/details/add'
 import Edit from '@/pages/Shop/details/edit'
 import EditMerchant from '@/pages/Shop/details/editMerchant'
 import BatchExport from '@/pages/Shop/export'
+import MeetingAdd from '@/pages/Meeting/add'
+import AddMerchant from '@/pages/Shop/details/addMerchant'
+import MeetingDetails from '@/pages/Meeting/details'
+import Users from '@/pages/Users'
 
 const router = createBrowserRouter([
     {
@@ -23,13 +29,26 @@ const router = createBrowserRouter([
             { path: 'shop/:shopId/add', element: createElement(Add, {}, null) },
             { path: 'shop/:shopId/edit', element: createElement(Edit, {}, null) },
             { path: 'shop/:shopId/editMerchant', element: createElement(EditMerchant, {}, null) },
-            { path: 'exports', element: createElement(BatchExport, {}, null) }
+            { path: 'shop/addMerchant', element: createElement(AddMerchant, {}, null) },
+            { path: 'exports', element: createElement(BatchExport, {}, null) },
+            { path: 'meeting/add', element: createElement(MeetingAdd, {}, null) },
+            { path: 'meeting/details/:meetingId', element: createElement(MeetingDetails, {}, null) },
+            { path: 'users', element: createElement(Users, {}, null) }
         ]
     },
     {
         path: '/login',
         element: createElement(Login, {}, null)
-    }
+    },
+    {
+        path: '/add',
+        element: createElement(AddLogin, {}, null)
+    },
+    {
+        path: '/update',
+        element: createElement(updatePsw, {}, null)
+    },
+    
 ])
 
 export default router
