@@ -1,8 +1,10 @@
 import { useEffect, useState, useRef, useCallback } from 'react'
 import { ImageUploader, Popup, Space, Image, Swiper, ImageViewer, Button, Toast, Modal } from 'antd-mobile'
 import { useNavigate, useParams } from 'react-router-dom'
-import { merchantImages, uploadFileMerchant, meetingDel } from '@api'
+import { meetingImageList, addMeetingImages, meetingDel, delMeetingImages, meetingExport } from '@api'
 import { uploadFileToOSS } from '@utils/upload'
+import useFileDownloader from '@hooks/useFileDownloader'
+import axios from 'axios'
 import './index.scss'
 
 const tab = ['详情', '图片列表']
@@ -10,6 +12,8 @@ const tab = ['详情', '图片列表']
 const Meeting_details = () => {
     const navigate = useNavigate()
     const { meetingId } = useParams()
+
+    const { downloadFile } = useFileDownloader()
 
     const imagesList = useRef()
 
@@ -51,7 +55,7 @@ const Meeting_details = () => {
 
     // 图片列表
     const getImages = useCallback(() => {
-        merchantImages({ merchantId: meetingId }).then(({ success, data, info }) => {
+        meetingImageList(meetingId).then(({ success, data, info }) => {
             if (success) {
                 setImages(data)
             } else {
@@ -72,15 +76,17 @@ const Meeting_details = () => {
 
     // 多选/取消多选
     const selectChange = () => {
+        setSelectList([])
         setIsSelect(!isSelect)
     }
 
-    const selectFun = (image) => {
+    const selectFun = (imageObj) => {
         setSelectList((prevArr) => {
-            if (prevArr.includes(image)) {
-                return prevArr.filter((currentImage) => currentImage !== image)
+            const imageIndex = prevArr.findIndex((img) => img.id === imageObj.id)
+            if (imageIndex !== -1) {
+                return prevArr.filter((currentImage) => currentImage.id !== imageObj.id)
             } else {
-                return [...prevArr, image]
+                return [...prevArr, imageObj]
             }
         })
     }
@@ -88,7 +94,7 @@ const Meeting_details = () => {
     // 上传图片
     const uploadFun = () => {
         if (fileList?.length) {
-            uploadFileMerchant({ images: fileList.map((e) => e.url), merchantId: meetingId }).then(({ success, info }) => {
+            addMeetingImages({ images: fileList.map((e) => e.url), meetingId }).then(({ success, info }) => {
                 Toast.show(info)
                 if (success) {
                     getImages()
@@ -119,15 +125,108 @@ const Meeting_details = () => {
         })
     }
 
+    // 批量下载
+    const batchDownload = async () => {
+        console.log(selectList)
+        if (selectList?.length) {
+            for (const { image } of selectList) {
+                try {
+                    const response = await axios.get(image, {
+                        responseType: 'blob' // 设置响应类型为 blob，以便处理二进制文件
+                    })
+
+                    // 创建一个临时链接元素，设置 href 为 blob URL，并模拟点击以启动下载
+                    const link = document.createElement('a')
+                    link.href = window.URL.createObjectURL(new Blob([response.data]))
+                    link.setAttribute('download', image.split('/').pop()) // 设置下载文件名为 URL 的最后一部分
+                    document.body.appendChild(link)
+                    link.click()
+                    link.parentNode.removeChild(link) // 下载后从 DOM 中移除该元素
+                } catch (error) {
+                    console.error('下载图片失败:', error)
+                }
+            }
+        } else {
+            Toast.show('请先选择图片')
+        }
+    }
+
+    // 删除图片
+    const delImage = () => {
+        if (selectList.length) {
+            Modal.confirm({
+                title: '确认操作',
+                content: '您确定要批量删除图片吗？',
+                confirmText: '确认',
+                cancelText: '取消',
+                onConfirm: () => {
+                    const ids = selectList.map((e) => e.id)
+                    delMeetingImages(ids).then(({ success, info }) => {
+                        Toast.show(info)
+                        if (success) {
+                            setIsSelect(false)
+                            setSelectList([])
+                            getImages()
+                        }
+                    })
+                }
+            })
+        } else {
+            Toast.show('至少选择一张图片~')
+        }
+    }
+
+    const exportMeeting = () => {
+        Toast.show({
+            content: '正在导出~',
+            icon: 'loading',
+            duration: 0,
+            maskClickable: false
+        })
+
+        try {
+            meetingExport({ id: meetingId }).then(({ success, data, info }) => {
+                Toast.clear()
+                if (success && data) {
+                    downloadFile(data)
+                } else {
+                    Toast.show({
+                        icon: 'fail',
+                        content: info
+                    })
+                }
+            })
+        } catch (err) {
+            console.error('Error fetching file URL:', err)
+        }
+    }
+
     return (
         <div className="Meeting_details">
             <div className="Meeting_details_tab_box">
-                {tab.map((e, i) => (
-                    <p className={tabIndex === i ? 'active' : ''} key={i} onClick={() => setTabIndex(i)}>
-                        {e}
-                    </p>
-                ))}
-                <span className={tabIndex ? 'active' : ''}></span>
+                <div>
+                    {tab.map((e, i) => (
+                        <p className={tabIndex === i ? 'active' : ''} key={i} onClick={() => setTabIndex(i)}>
+                            {e}
+                        </p>
+                    ))}
+                    <span className={tabIndex ? 'active' : ''}></span>
+                </div>
+                {tabIndex ? (
+                    <div>
+                        <Button color="primary" size="mini" onClick={selectChange}>
+                            {isSelect ? '取消' : ''}多选
+                        </Button>
+                        <Button color="primary" size="mini" onClick={batchDownload}>
+                            批量下载
+                        </Button>
+                        {level !== 3 ? (
+                            <Button color="danger" size="mini" onClick={delImage}>
+                                批量删除
+                            </Button>
+                        ) : null}
+                    </div>
+                ) : null}
             </div>
             {!tabIndex ? (
                 <>
@@ -156,12 +255,18 @@ const Meeting_details = () => {
                                 编辑
                             </Button>
                         ) : null}
+                        <Button onClick={exportMeeting} style={{ marginLeft: '10px' }} color="primary" size="mini">
+                            导出
+                        </Button>
                         {level === 1 ? (
                             <Button onClick={del} style={{ marginLeft: '10px' }} color="danger" size="mini">
                                 删除
                             </Button>
                         ) : null}
-                        <h2>{details.title}<span>（{details.type}）</span></h2>
+                        <h2>
+                            {details.title}
+                            <span>（{details.type}）</span>
+                        </h2>
                         <h5>{details.content}</h5>
                         <p>
                             时间：<span>{details.time}</span>
@@ -185,8 +290,8 @@ const Meeting_details = () => {
                                 {item.images.map((ee, ii) => (
                                     <div className="Meeting_details_images_box" key={ee.id}>
                                         {isSelect ? (
-                                            <div className="Meeting_details_images_mask" onClick={() => selectFun(ee.image)}>
-                                                <span className={selectList.includes(ee.image) ? 'active' : ''}></span>
+                                            <div className="Meeting_details_images_mask" onClick={() => selectFun(ee)}>
+                                                <span className={selectList.some((img) => img.id === ee.id) ? 'active' : ''}></span>
                                             </div>
                                         ) : null}
                                         <Image

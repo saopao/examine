@@ -232,7 +232,6 @@ const Meeting = () => {
     }
 
     const selectFun = (imageObj) => {
-        console.log(imageObj, selectList)
         setSelectList((prevArr) => {
             const imageIndex = prevArr.findIndex((img) => img.id === imageObj.id)
             if (imageIndex !== -1) {
@@ -245,23 +244,26 @@ const Meeting = () => {
 
     // 批量下载
     const batchDownload = async () => {
-        console.log(selectList)
-        for (const url of selectList) {
-            try {
-                const response = await axios.get(url, {
-                    responseType: 'blob' // 设置响应类型为 blob，以便处理二进制文件
-                })
+        if (selectList.length) {
+            for (const { image } of selectList) {
+                try {
+                    const response = await axios.get(image, {
+                        responseType: 'blob' // 设置响应类型为 blob，以便处理二进制文件
+                    })
 
-                // 创建一个临时链接元素，设置 href 为 blob URL，并模拟点击以启动下载
-                const link = document.createElement('a')
-                link.href = window.URL.createObjectURL(new Blob([response.data]))
-                link.setAttribute('download', url.split('/').pop()) // 设置下载文件名为 URL 的最后一部分
-                document.body.appendChild(link)
-                link.click()
-                link.parentNode.removeChild(link) // 下载后从 DOM 中移除该元素
-            } catch (error) {
-                console.error('下载图片失败:', error)
+                    // 创建一个临时链接元素，设置 href 为 blob URL，并模拟点击以启动下载
+                    const link = document.createElement('a')
+                    link.href = window.URL.createObjectURL(new Blob([response.data]))
+                    link.setAttribute('download', image.split('/').pop()) // 设置下载文件名为 URL 的最后一部分
+                    document.body.appendChild(link)
+                    link.click()
+                    link.parentNode.removeChild(link) // 下载后从 DOM 中移除该元素
+                } catch (error) {
+                    console.error('下载图片失败:', error)
+                }
             }
+        } else {
+            Toast.show('请先选择图片')
         }
     }
 

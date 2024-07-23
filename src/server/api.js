@@ -229,3 +229,55 @@ export function meetingDel(id) {
         method: 'post'
     })
 }
+
+// 检查类型列表
+export function checkTypes() {
+    return request({
+        url: `check/type/list`,
+        method: 'get'
+    })
+}
+
+// 修改检查类型
+export function checkTypeSave(data) {
+    return request({
+        url: `check/type/save`,
+        method: 'post',
+        data
+    })
+}
+
+// 会议图片
+export function meetingImageList(id) {
+    return request({
+        url: `meeting/images/list?meetingId=${id}`,
+        method: 'get'
+    })
+}
+
+// 上传会议图片
+export function addMeetingImages(data) {
+    return request({
+        url: `meeting/images/upload`,
+        method: 'post',
+        data
+    })
+}
+
+// 删除会议图片
+export function delMeetingImages(data) {
+    return request({
+        url: `meeting/images/del`,
+        method: 'post',
+        data
+    })
+}
+
+// 会议导出
+export function meetingExport(data) {
+    return request({
+        url: `meeting/export`,
+        method: 'post',
+        data
+    })
+}

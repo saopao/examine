@@ -31,7 +31,16 @@ const useNavigation = (visible) => {
         }
 
         const info = fetchUserInfo()
-        const navItems = [...defaultNavItems, ...(info.level === 3 ? [] : [{ name: '创建用户', path: '/add' }]), ...(info.level === 1 ? [{ name: '用户列表', path: '/users' }] : [])]
+        const navItems = [
+            ...defaultNavItems,
+            ...(info.level === 3 ? [] : [{ name: '创建用户', path: '/add' }]),
+            ...(info.level === 1
+                ? [
+                      { name: '用户列表', path: '/users' },
+                      { name: '检查类型列表', path: '/shop/types' }
+                  ]
+                : [])
+        ]
         setNavItems(navItems)
     }, [visible])
 

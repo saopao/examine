@@ -36,35 +36,44 @@
         background: #fafbfc;
         box-shadow: 0 8px 6px -6px #dadada;
         box-sizing: border-box;
-        height: 90px;
-        display: flex;
-        align-items: center;
-        p {
-            text-align: center;
-            line-height: 90px;
-            font-family: '黑体';
-            width: 50%;
-            height: 100%;
-            font-size: 35px;
-            font-weight: bold;
+        & > div:nth-child(1) {
+            position: relative;
+            height: 90px;
+            display: flex;
+            align-items: center;
+            p {
+                text-align: center;
+                line-height: 90px;
+                font-family: '黑体';
+                width: 50%;
+                height: 100%;
+                font-size: 35px;
+                font-weight: bold;
+            }
+            p.active {
+                color: #1677ff;
+                transition: all 0.2s ease-out;
+            }
+            span {
+                position: absolute;
+                bottom: 10px;
+                left: 18.5vw;
+                display: inline-block;
+                width: 100px;
+                height: 6px;
+                border-radius: 10px;
+                background: #1677ff;
+                transition: all 0.2s ease-out;
+            }
+            span.active {
+                left: 68vw;
+            }
         }
-        p.active {
-            color: #1677ff;
-            transition: all 0.2s ease-out;
-        }
-        span {
-            position: absolute;
-            bottom: 10px;
-            left: 18.5vw;
-            display: inline-block;
-            width: 100px;
-            height: 6px;
-            border-radius: 10px;
-            background: #1677ff;
-            transition: all 0.2s ease-out;
-        }
-        span.active {
-            left: 68vw;
+        & > div:nth-child(2) {
+            padding: 10px;
+            .adm-button {
+                margin-right: 10px;
+            }
         }
     }
     .Meeting_details_images {

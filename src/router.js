@@ -17,6 +17,7 @@ import AddMerchant from '@/pages/Shop/details/addMerchant'
 import MeetingDetails from '@/pages/Meeting/details'
 import Users from '@/pages/Users'
 import Rectification from '@/pages/Shop/details/rectification'
+import Types from '@/pages/Shop/types'
 
 const router = createBrowserRouter([
     {
@@ -35,7 +36,8 @@ const router = createBrowserRouter([
             { path: 'meeting/add/:meetingId?', element: createElement(MeetingAdd, {}, null) },
             { path: 'meeting/details/:meetingId', element: createElement(MeetingDetails, {}, null) },
             { path: 'users', element: createElement(Users, {}, null) },
-            { path: 'shop/:shopId/rectification', element: createElement(Rectification, {}, null) }
+            { path: 'shop/:shopId/rectification', element: createElement(Rectification, {}, null) },
+            { path: 'shop/types', element: createElement(Types, {}, null) }
         ]
     },
     {

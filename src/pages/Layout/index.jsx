@@ -20,7 +20,7 @@ const Layout = () => {
             </main>
             {/* 悬浮按钮 */}
             <FloatingBubble style={floatingStyle} onClick={() => setVisible(true)}>
-                <AppstoreOutline fontSize={20} />
+                <AppstoreOutline fontSize={25} />
             </FloatingBubble>
             <Sidebar visible={visible} setVisible={setVisible} />
         </div>
