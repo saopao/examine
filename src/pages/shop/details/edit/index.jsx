@@ -1,17 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
 import SignatureCanvas from 'react-signature-canvas'
-import { Button, Form, Input, Space, Popup, ImageUploader, Toast, Image } from 'antd-mobile'
+import { Button, Form, Input, Space, Popup, ImageUploader, Toast, Image, Switch } from 'antd-mobile'
 import { checkUpdate, checkTypeList } from '@api'
 import { useParams, useNavigate } from 'react-router-dom'
 import { parseInputDateTime, formatDateTimeForInput } from '@utils/index'
 import { uploadFileToOSS } from '@utils/upload'
+import { getWatermark } from '@utils/index'
 
 import './index.scss'
 
 const maxCount = 9
 const TAB = [
     { title: '合格', val: 'PASS' },
-    { title: '不合格', val: 'IN_RECTIFY' },
+    { title: '不合格', val: 'IN_RECTIFY' }
 ]
 
 function SignaturePad() {
@@ -42,6 +43,9 @@ function SignaturePad() {
     const [record, setRecord] = useState([])
 
     const [details, setDetails] = useState({})
+
+    const [showWatermark, setShowWatermark] = useState(false)
+    const [watermark, setWatermark] = useState('')
 
     useEffect(() => {
         checkTypeList().then(({ success, data }) => {
@@ -159,7 +163,11 @@ function SignaturePad() {
 
     // 上传
     const upload = async (file) => {
-        const { res } = await uploadFileToOSS({ file })
+        let result = null
+        if (showWatermark) {
+            result = await getWatermark(file, watermark)
+        }
+        const { res } = await uploadFileToOSS({ file: result || file })
         try {
             return { url: res.requestUrls[0].split('?')[0] }
         } catch (error) {
@@ -337,6 +345,14 @@ function SignaturePad() {
                 <div className="Add_upload_images">
                     <p>问题描述：</p>
                     <input value={desc} onChange={(e) => setDesc(e.target.value)} className="desc_inp" type="text" placeholder="请输入问题描述" />
+                    <p>是否加水印：</p>
+                    <Switch value={showWatermark} onChange={setShowWatermark} />
+                    {showWatermark ? (
+                        <>
+                            <p>水印文案：</p>
+                            <input value={watermark} onChange={(e) => setWatermark(e.target.value)} className="desc_inp" type="text" placeholder="请输入" />
+                        </>
+                    ) : null}
                     <p>问题图片：</p>
                     <ImageUploader
                         style={{ '--cell-size': '110px' }}
