@@ -185,11 +185,9 @@ const Shop = () => {
         const file = event.target.files[0]
         const formData = new FormData()
         formData.append('file', file)
-        console.log(file, formData.get('file'))
-        merchantImport(formData)
-        // uploadFileToOSS({ file }).then(({ res }) => {
-        //     const url = res.requestUrls[0].split('?')[0]
-        // })
+        merchantImport(formData).then(({ success }) => {
+            success && getData()
+        })
     }
 
     const handleButtonClick = () => {
