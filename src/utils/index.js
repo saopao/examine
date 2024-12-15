@@ -134,10 +134,10 @@ export const customTextMark = (img, icon, watermarkText) => {
     console.log(watermarkText, textArr)
 
     // 绘制文本
-    ctx.font = '150px 黑体'
+    ctx.font = `${width / 10}px 黑体`
     ctx.fillStyle = 'white'
     ctx.fillText(textArr[0], (width - ctx.measureText(textArr[0]).width) / 2, height - 160)
-    ctx.font = '35px 黑体'
+    ctx.font = `${width / 48}px 黑体`
     ctx.fillText(textArr[1], (width - ctx.measureText(textArr[1]).width * 2) / 2 - 40, height - 70)
     ctx.fillText(textArr[2], width / 2 + 40, height - 70)
     // 绘制图标
