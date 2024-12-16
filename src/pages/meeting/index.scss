@@ -4,7 +4,7 @@
         top: 0;
         left: 0;
         width: 100%;
-        padding: 10px 20px 10px 0;
+        padding: 10px 20px;
         background: #fff;
         box-sizing: border-box;
         z-index: 2;
@@ -12,7 +12,7 @@
         align-items: center;
         box-shadow: 0 8px 6px -6px #999;
         .Meeting_head_box {
-            margin-right: 10px;
+            margin: 0 10px;
             flex: 1;
             height: 100%;
         }
@@ -25,6 +25,66 @@
 
             .adm-button {
                 margin-left: 10px;
+            }
+        }
+    }
+}
+.filter_box2 {
+    overflow: auto;
+    .filter_title {
+        margin: 30px 0 20px;
+        font-size: 30px;
+        color: #000;
+    }
+    .filter_list {
+        display: flex;
+        flex-wrap: wrap;
+        p {
+            margin: 15px 20px 0 0;
+            padding: 15px 30px;
+            background: #ececec;
+            color: #5e5e5e;
+            border-radius: 4px;
+        }
+        p.active {
+            color: #1677ff;
+            background: #a9cdff;
+        }
+    }
+    .filter_list2 {
+        p {
+            margin-bottom: 20px;
+            color: #5e5e5e;
+            margin-right: 20px;
+        }
+    }
+    input {
+        font-size: 35px;
+        font-family: '楷体';
+        font-weight: bold;
+    }
+    .type_btn {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: absolute;
+        bottom: 20px;
+        left: 0;
+        width: 100%;
+        height: 90px;
+        padding: 0 40px;
+        box-sizing: border-box;
+        p {
+            line-height: 90px;
+            text-align: center;
+            font-size: 30px;
+            width: 48%;
+            height: 100%;
+            background: #ececec;
+            border-radius: 10px;
+            &:nth-child(2) {
+                color: #fff;
+                background: #1677ff;
             }
         }
     }

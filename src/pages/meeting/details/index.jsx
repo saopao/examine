@@ -47,6 +47,7 @@ const Meeting_details = () => {
     const upload = async (file) => {
         const { res } = await uploadFileToOSS({ file })
         try {
+            console.log(res.requestUrls[0].split('?')[0])
             return { url: res.requestUrls[0].split('?')[0] }
         } catch (error) {
             throw new Error(error)
@@ -201,6 +202,73 @@ const Meeting_details = () => {
         }
     }
 
+    const handleFileChange = async (e) => {
+        const files = Array.from(e.target.files);
+        // 限制只能上传一个文件
+        if (files.length > 1) {
+            Toast.show('只能上传一个文件！');
+            return;
+        }
+        console.log(files)
+        Toast.show({
+            content: '正在上传~',
+            icon: 'loading',
+            duration: 0,
+            maskClickable: false
+        })
+        const { res } = await uploadFileToOSS({ file: files[0] })
+        try {
+            console.log(res.requestUrls[0].split('?')[0])
+            Toast.clear()
+            addMeetingImages({ images: [res.requestUrls[0].split('?')[0]], meetingId }).then(({ success, info }) => {
+                Toast.show(info)
+                if (success) {
+                    getImages()
+                    reset()
+                }
+            })
+        } catch (error) {
+            Toast.clear()
+            throw new Error(error)
+        }
+    };
+
+    const Render = ({ item, callback }) => {
+        let fileType = ''
+        const extension = item.split('.').pop().toLowerCase();
+        if (['jpg', 'jpeg', 'png', 'gif', 'bmp'].includes(extension)) {
+            fileType = 'image';
+        } else if (['mp4', 'avi', 'mkv', 'mov'].includes(extension)) {
+            fileType = 'video';
+        } else {
+            fileType = 'file';
+        }
+        switch (fileType) {
+            case 'image':
+                return <Image onClick={callback}
+                    width={110}
+                    fit="cover" src={item} />;
+            case 'video':
+                return (
+                    <video controls width={110} height={150} style={{ objectFit: 'fill' }} poster={`${item}?x-oss-process=video/snapshot,t_0,f_jpg,w_160,h_120,m_fast`}>
+                        <source src={item} type="video/mp4" />
+                        Your browser does not support the video tag.
+                    </video>
+                );
+            case 'file':
+                return (
+                    <div style={{ width: '110px', height: '150px',wordWrap: 'break-word' }}>
+                        <p>{item.split('/').pop()}</p>
+                        <a href={item} download>
+                            下载文件
+                        </a>
+                    </div>
+                );
+            default:
+                return null;
+        }
+    }
+
     return (
         <div className="Meeting_details">
             <div className="Meeting_details_tab_box">
@@ -294,7 +362,15 @@ const Meeting_details = () => {
                                                 <span className={selectList.some((img) => img.id === ee.id) ? 'active' : ''}></span>
                                             </div>
                                         ) : null}
-                                        <Image
+                                        <Render
+                                            item={ee.image}
+                                            callback={() => {
+                                                imagesList?.current.swipeTo(ii)
+                                                setList(item.images.map((e) => e.image))
+                                                setVisible2(true)
+                                            }} />
+                                        {/* {Render(ee.image,)} */}
+                                        {/* <Image
                                             onClick={() => {
                                                 imagesList?.current.swipeTo(ii)
                                                 setList(item.images.map((e) => e.image))
@@ -303,15 +379,29 @@ const Meeting_details = () => {
                                             width={110}
                                             fit="cover"
                                             src={ee.image}
-                                        />
+                                        /> */}
                                     </div>
                                 ))}
                             </Space>
                         </div>
                     ))}
-                    <div className="Meeting_details_btn" onClick={() => setVisible(true)}>
-                        <Button block type="submit" color="primary" size="large">
+                    <div className="Meeting_details_btn">
+                        <Button block type="submit" color="primary" size="large" onClick={() => setVisible(true)}>
                             添加图片
+                        </Button>
+                        {/* <Button block type="submit" color="primary" size="large" type="file">
+                            添加文件
+                        </Button> */}
+                        <input
+                            type="file"
+                            accept="*/*"  // 允许所有文件类型
+                            multiple
+                            style={{ display: 'none' }}
+                            onChange={handleFileChange}
+                            id="file-upload-input"
+                        />
+                        <Button onClick={() => document.getElementById('file-upload-input').click()}>
+                            点击上传文件
                         </Button>
                     </div>
                 </div>

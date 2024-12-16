@@ -1,17 +1,69 @@
-import React from 'react'
-import WatermarkedImage from '@comp/WatermarkedImage' // 确保路径正确
-import icon from '@assets/addr.png'
+import { Image, Button, Toast } from 'antd-mobile'
+import { getQrcode, updateQrcode } from '@api'
+import { useEffect, useState } from 'react'
+import { uploadFileToOSS } from '@utils/upload'
+import './index.scss'
 
 function App() {
+    const [image, setImage] = useState('')
+
+    useEffect(() => {
+        getData()
+    }, [])
+
+    const getData = () => {
+        getQrcode().then(({ success, data }) => {
+            if (success && data) {
+                setImage(data)
+            }
+        })
+    }
+
+    const handleFileChange = async (e) => {
+        const files = Array.from(e.target.files);
+        // 限制只能上传一个文件
+        if (files.length > 1) {
+            Toast.show('只能上传一个文件！');
+            return;
+        }
+        console.log(files)
+        Toast.show({
+            content: '正在上传~',
+            icon: 'loading',
+            duration: 0,
+            maskClickable: false
+        })
+        const { res } = await uploadFileToOSS({ file: files[0] })
+        try {
+            console.log(res.requestUrls[0].split('?')[0])
+            Toast.clear()
+            updateQrcode({ url: res.requestUrls[0].split('?')[0] }).then(({ success, info }) => {
+                Toast.show(info)
+                if (success) {
+                    getData()
+                }
+            })
+        } catch (error) {
+            Toast.clear()
+            throw new Error(error)
+        }
+    };
     return (
-        <div>
-            <WatermarkedImage
-                src="http://verify-merchant.oss-cn-heyuan.aliyuncs.com/20240722_KrNYr83e.png"
-                text1="18:30"
-                text2="2024-05-18 星期天"
-                text3="成都市·海伦天麓三四区"
-                iconSrc={icon}
+        <div className='Photo'>
+            <Image src={image}></Image>
+            <input
+                type="file"
+                accept="*/*"  // 允许所有文件类型
+                multiple
+                style={{ display: 'none' }}
+                onChange={handleFileChange}
+                id="file-upload-input"
             />
+            <div className='Phone_btn'>
+                <Button color="primary" onClick={() => document.getElementById('file-upload-input').click()}>
+                    编辑或修改二维码图片
+                </Button>
+            </div>
         </div>
     )
 }

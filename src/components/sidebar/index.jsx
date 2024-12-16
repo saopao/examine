@@ -15,7 +15,7 @@ const useNavigation = (visible) => {
             { name: '商店', path: '/' },
             { name: '会议', path: '/meeting' },
             { name: '修改密码', path: '/update' },
-            { name: '照片', path: '/photo' }
+            { name: '二维码', path: '/photo' }
         ]
 
         const fetchUserInfo = () => {
@@ -34,7 +34,7 @@ const useNavigation = (visible) => {
         const navItems = [
             ...defaultNavItems,
             ...(info.level === 3 ? [] : [{ name: '创建用户', path: '/add' }]),
-            ...(info.level === 1
+            ...(info.level === 0 || info.level === 1
                 ? [
                       { name: '用户列表', path: '/users' },
                       { name: '检查类型列表', path: '/shop/types' }

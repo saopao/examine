@@ -113,11 +113,17 @@
             }
         }
         .Meeting_details_btn {
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
             width: 100%;
             position: fixed;
             left: 0;
             bottom: 0;
-            background: #1677ff;
+            box-sizing: border-box;
+            button {
+                width: 48%;
+            }
         }
     }
 }

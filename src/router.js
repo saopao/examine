@@ -18,6 +18,7 @@ import MeetingDetails from '@/pages/Meeting/details'
 import Users from '@/pages/Users'
 import Rectification from '@/pages/Shop/details/rectification'
 import Types from '@/pages/Shop/types'
+import Show from '@/pages/show'
 
 const router = createBrowserRouter([
     {
@@ -51,7 +52,11 @@ const router = createBrowserRouter([
     {
         path: '/update',
         element: createElement(updatePsw, {}, null)
-    }
+    },
+    {
+        path: '/show',
+        element: createElement(Show, {}, null)
+    },
 ])
 
 export default router

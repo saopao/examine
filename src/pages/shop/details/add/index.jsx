@@ -283,17 +283,15 @@ function SignaturePad() {
                 <Button color="primary" onClick={submit}>
                     保存
                 </Button>
-                {status !== 'PASS' ? (
-                    <Button
-                        color="warning"
-                        onClick={() => {
-                            reset()
-                            setVisible(true)
-                        }}
-                    >
+                <Button
+                    color="warning"
+                    onClick={() => {
+                        reset()
+                        setVisible(true)
+                    }}
+                >
                         添加图文描述
-                    </Button>
-                ) : null}
+                </Button>
             </div>
             {/* 上传 */}
             <input type="file" style={{ display: 'none' }} ref={fileInputRef} onChange={handleFileChange} />

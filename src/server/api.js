@@ -281,3 +281,21 @@ export function meetingExport(data) {
         data
     })
 }
+
+// 二维码照片地址 
+export function getQrcode(data) {
+    return request({
+        url: `qrcode/file/get`,
+        method: 'get',
+        data
+    })
+}
+
+// 修改二维码地址
+export function updateQrcode(data) {
+    return request({
+        url: `qrcode/file/update`,
+        method: 'post',
+        data
+    })
+}
