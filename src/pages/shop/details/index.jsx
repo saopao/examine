@@ -294,7 +294,7 @@ const Meeting = () => {
                         {details.address}
                     </span>
                 </p>
-                {level === 1 ? (
+                {level === 0 || level === 1 ? (
                     <div className="ShopDetails_info_btns">
                         <Button color="primary" size="mini" onClick={editShop}>
                             编辑商户

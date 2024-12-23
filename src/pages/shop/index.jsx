@@ -197,7 +197,7 @@ const Shop = () => {
     return (
         <div className="Shop">
             <div className="Shop_head">
-                {level === 1 ? <AddSquareOutline onClick={() => navigate('shop/addMerchant')} fontSize={25} /> : null}
+                {level === 0 || level === 1 ? <AddSquareOutline onClick={() => navigate('shop/addMerchant')} fontSize={25} /> : null}
                 <div className="Shop_head_box">
                     <SearchBar onChange={setKeyword} onBlur={getData} value={keyword} placeholder="请输入店铺名称" />
                 </div>
@@ -205,9 +205,10 @@ const Shop = () => {
 
                 <div className="Shop_head_title">
                     <p>数量：{merchant?.total ?? 0}</p>
-                    <Button color="primary" size="mini" onClick={handleButtonClick}>
+                    {level === 0 || level === 1 ? <Button color="primary" size="mini" onClick={handleButtonClick}>
                         导入
-                    </Button>
+                    </Button> : null}
+                    
                     <Button color="primary" size="mini" onClick={() => navigate('exports')}>
                         批量导出
                     </Button>

@@ -326,7 +326,7 @@ const Meeting_details = () => {
                         <Button onClick={exportMeeting} style={{ marginLeft: '10px' }} color="primary" size="mini">
                             导出
                         </Button>
-                        {level === 1 ? (
+                        {level === 0 || level === 1 ? (
                             <Button onClick={del} style={{ marginLeft: '10px' }} color="danger" size="mini">
                                 删除
                             </Button>
