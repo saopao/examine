@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
-import { Image, Toast, Button, Space, Popup, ImageUploader, Collapse, Modal, Tag, ImageViewer } from 'antd-mobile'
-import { merchantDetail, merchantImages, uploadFileMerchant, delMerchantImage, merchantDel, checkDel, exportWord } from '@api'
+import { Image, Toast, Button, Space, Popup, ImageUploader, Collapse, Modal, Tag, ImageViewer, Switch } from 'antd-mobile'
+import { merchantDetail, merchantImages, uploadFileMerchant, delMerchantImage, merchantDel, checkDel, exportWord, checkRectifySave } from '@api'
 import { uploadFileToOSS } from '@utils/upload'
 import useFileDownloader from '@hooks/useFileDownloader'
 import axios from 'axios'
@@ -38,6 +38,16 @@ const Meeting = () => {
     const { downloadFile } = useFileDownloader()
 
     const [level, setLevel] = useState(null)
+
+    const [desc, setDesc] = useState('')
+
+    const [showWatermark, setShowWatermark] = useState(false)
+
+    const [watermark, setWatermark] = useState('')
+
+    const [visible1, setVisible1] = useState(false)
+
+    const [violationsIds, setViolationsIds] = useState(null)
 
     useEffect(() => {
         getData()
@@ -81,6 +91,7 @@ const Meeting = () => {
     // 重置
     const reset = () => {
         setVisible(false)
+        setVisible1(false)
         setFileList([])
     }
 
@@ -267,6 +278,19 @@ const Meeting = () => {
         }
     }
 
+    const addViolations = () => {
+        console.log(desc, fileList, violationsIds, '啥')
+        let params = {
+            verifyId: violationsIds[0],
+            status: 'HAVING_RECTIFY',
+            records: [ { imageList: fileList, title: desc } ],
+            verifyRecordId: violationsIds[1]
+        }
+        checkRectifySave(params).then(({ info }) => {
+            Toast.show(info)
+        })
+    }
+
     return (
         <div className="ShopDetails">
             <Image fit="cover" className="details_logo" src={details.image} />
@@ -443,6 +467,10 @@ const Meeting = () => {
                                                   item.records.map((ee, ii) => (
                                                       <div key={ii}>
                                                           <p className="ShopDetails_list_p" style={{ fontWeight: '400', marginBottom: '10px' }}>
+                                                            <Button color="warning" size="mini" style={{ marginRight: '10px' }} onClick={() => {
+                                                                setViolationsIds([item.id, ee.id])
+                                                                setVisible1(true)
+                                                            }}>整改</Button>
                                                               {ii + 1}.{ee.title}
                                                           </p>
                                                           <Space wrap>
@@ -499,6 +527,37 @@ const Meeting = () => {
                     />
                     <Button color="primary" onClick={uploadFun}>
                         上传图片
+                    </Button>
+                </div>
+            </Popup>
+            {/* 添加整改记录 */}
+            <Popup visible={visible1} onMaskClick={reset} onClose={reset} bodyStyle={{ height: '70vh' }}>
+                <div className="Add_upload_images">
+                    <p>问题描述：</p>
+                    <input value={desc} onChange={(e) => setDesc(e.target.value)} className="desc_inp" type="text" placeholder="请输入问题描述" />
+                    <p>是否加水印：</p>
+                    <Switch value={showWatermark} onChange={setShowWatermark} />
+                    {showWatermark ? (
+                        <>
+                            <p>水印文案：</p>
+                            <input value={watermark} onChange={(e) => setWatermark(e.target.value)} className="desc_inp" type="text" placeholder="请输入" />
+                        </>
+                    ) : null}
+                    <p>问题图片：</p>
+                    <ImageUploader
+                        style={{ '--cell-size': '110px' }}
+                        value={fileList}
+                        multiple
+                        upload={upload}
+                        maxCount={maxCount}
+                        showUpload={fileList.length < maxCount}
+                        onChange={setFileList}
+                        onCountExceed={(exceed) => {
+                            Toast.show(`最多选择 ${maxCount} 张图片，你多选了 ${exceed} 张`)
+                        }}
+                    />
+                    <Button color="primary" onClick={addViolations}>
+                        保存
                     </Button>
                 </div>
             </Popup>
