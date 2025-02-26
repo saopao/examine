@@ -283,7 +283,7 @@ function SignaturePad() {
                 <Button color="primary" onClick={submit}>
                     保存
                 </Button>
-                <Button
+                { status === "IN_RECTIFY" ? <Button
                     color="warning"
                     onClick={() => {
                         reset()
@@ -291,7 +291,7 @@ function SignaturePad() {
                     }}
                 >
                         添加图文描述
-                </Button>
+                </Button> : null }
             </div>
             {/* 上传 */}
             <input type="file" style={{ display: 'none' }} ref={fileInputRef} onChange={handleFileChange} />

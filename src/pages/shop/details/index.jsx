@@ -93,6 +93,7 @@ const Meeting = () => {
         setVisible(false)
         setVisible1(false)
         setFileList([])
+        setDesc('')
     }
 
     // 获取class名
@@ -279,15 +280,18 @@ const Meeting = () => {
     }
 
     const addViolations = () => {
-        console.log(desc, fileList, violationsIds, '啥')
         let params = {
             verifyId: violationsIds[0],
             status: 'HAVING_RECTIFY',
-            records: [ { imageList: fileList, title: desc } ],
+            records: [ { imageList: fileList.map((e) => e.url), title: desc } ],
             verifyRecordId: violationsIds[1]
         }
-        checkRectifySave(params).then(({ info }) => {
+        checkRectifySave(params).then(({ success, info }) => {
             Toast.show(info)
+            if (success) {
+                reset()
+                getData()
+            }
         })
     }
 
@@ -409,11 +413,11 @@ const Meeting = () => {
                                           <Button className="ShopDetails_item_btn" color="primary" size="mini" onClick={() => ExportToWord(item)}>
                                               导出
                                           </Button>
-                                          {item.status === 'IN_RECTIFY' ? (
+                                          {/* {item.status === 'IN_RECTIFY' ? (
                                               <Button className="ShopDetails_item_btn" color="warning" size="mini" onClick={() => rectification(item)}>
                                                   整改
                                               </Button>
-                                          ) : null}
+                                          ) : null} */}
 
                                           {level !== 3 ? (
                                               <Button onClick={() => delCheck(item.id)} color="danger" className="ShopDetails_item_btn" size="mini">
@@ -467,10 +471,10 @@ const Meeting = () => {
                                                   item.records.map((ee, ii) => (
                                                       <div key={ii}>
                                                           <p className="ShopDetails_list_p" style={{ fontWeight: '400', marginBottom: '10px' }}>
-                                                            <Button color="warning" size="mini" style={{ marginRight: '10px' }} onClick={() => {
+                                                              { !ee.status ? <Button color="warning" size="mini" style={{ marginRight: '10px' }} onClick={() => {
                                                                 setViolationsIds([item.id, ee.id])
                                                                 setVisible1(true)
-                                                            }}>整改</Button>
+                                                            }}>整改</Button> : null}
                                                               {ii + 1}.{ee.title}
                                                           </p>
                                                           <Space wrap>
