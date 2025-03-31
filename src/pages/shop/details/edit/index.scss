@@ -80,6 +80,9 @@
     .Add_list {
         padding: 0 20px;
         box-sizing: border-box;
+        .Add_item {
+            border-bottom: 1px solid red;
+        }
         p {
             margin: 20px 0;
             font-size: 30px;
@@ -89,6 +92,11 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
+            p {
+                flex: 1;
+                display: flex;
+                align-items: center;
+            }
         }
     }
     .Add_types {

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import SignatureCanvas from 'react-signature-canvas'
-import { Button, Form, Input, Space, Popup, ImageUploader, Toast, Image, Switch } from 'antd-mobile'
+import { Button, Form, Input, Space, Popup, ImageUploader, Toast, Image, Switch, Tag } from 'antd-mobile'
 import { checkUpdate, checkTypeList } from '@api'
 import { useParams, useNavigate } from 'react-router-dom'
 import { parseInputDateTime, formatDateTimeForInput } from '@utils/index'
@@ -42,10 +42,14 @@ function SignaturePad() {
 
     const [record, setRecord] = useState([])
 
+    const [rectifyRecord, setRectifyRecord] = useState([])
+
     const [details, setDetails] = useState({})
 
     const [showWatermark, setShowWatermark] = useState(false)
     const [watermark, setWatermark] = useState('')
+
+    const [verifyRecordId, setVerifyRecordId] = useState('')
 
     useEffect(() => {
         checkTypeList().then(({ success, data }) => {
@@ -56,10 +60,11 @@ function SignaturePad() {
         // 渲染数据
         const obj = JSON.parse(localStorage.getItem('merchantDetail') || '{}')
         setDetails(obj)
-        const { checkTime: time, records, inspectedSign, inspectorsSign, status: _status, checkTypeList: _checkTypeList } = JSON.parse(localStorage.getItem('checkItem') || '{}')
+        const { checkTime: time, records, inspectedSign, inspectorsSign, status: _status, checkTypeList: _checkTypeList, rectifyRecords: _rectifyRecords } = JSON.parse(localStorage.getItem('checkItem') || '{}')
         setSign1(inspectorsSign)
         setSign2(inspectedSign)
         setRecord(records)
+        setRectifyRecord(_rectifyRecords)
         setStatus(_status)
         setTypeIndex(_checkTypeList.map((e) => e.id))
         setCheckTime(formatDateTimeForInput(time))
@@ -132,6 +137,7 @@ function SignaturePad() {
         setVisible(false)
         setFileList([])
         setDesc('')
+        setVerifyRecordId('')
     }
 
     const reset2 = () => {
@@ -142,17 +148,35 @@ function SignaturePad() {
     // 提交
     const submit = () => {
         const { id } = JSON.parse(localStorage.getItem('checkItem') || '{}')
-        let params = {
+        // 先独立生成 records 数组，方便后续判断
+        const records = status === 'PASS'
+            ? []
+            : record.map(item => {
+                const verifyRecord = rectifyRecord.find(e => e.verifyRecordId === item.id);
+                return {
+                    merchantVerifyRecordAction: item,
+                    ...(verifyRecord ? { merchantRectifyRecordAction: { ...verifyRecord } } : {})
+                };
+            });
+
+        // 判断逻辑：
+        // 1. 当原状态不是 PASS 时，才需要判断整改状态
+        // 2. 使用 every() 确保所有记录都有验证记录
+        // 3. 空数组 (PASS 状态) 时无需处理，保持原状态
+        const isAllRectified = records.every(r => r.merchantRectifyRecordAction);
+        const shouldRectify = status !== 'PASS' && !isAllRectified;
+
+        const params = {
             id,
             checkTime: parseInputDateTime(checkTime),
             checkTypeIds: typeIndex,
             inspectedSign: sign2,
             inspectorsSign: sign1,
             merchantId: shopId,
-            records: record,
-            rectifyDay: status === 'IN_RECTIFY' ? 7 : 0,
-            status
-        }
+            records,
+            rectifyDay: shouldRectify ? 7 : 0,    // 需要整改时给 7 天
+            status: shouldRectify ? 'IN_RECTIFY' : (status === 'PASS' ? status : 'HAVING_RECTIFY')
+        };
         checkUpdate(params).then(({ success, info }) => {
             Toast.show(info)
             if (success) {
@@ -177,12 +201,20 @@ function SignaturePad() {
 
     // 添加记录
     const add = () => {
-        setRecord((prev) => [...prev, { title: desc, imageList: fileList.map((e) => e.url) }])
+        if (verifyRecordId) {
+            setRectifyRecord((prev) => [...prev, { title: desc, imageList: fileList.map((e) => e.url), verifyRecordId: verifyRecordId, status: true }])
+        } else {
+            setRecord((prev) => [...prev, { title: desc, imageList: fileList.map((e) => e.url) }])
+        }
         setVisible(false)
     }
 
     const del = (index) => {
         setRecord((prev) => prev.filter((_, idx) => idx !== index))
+    }
+
+    const del2 = (id) => {
+        setRectifyRecord((prev) => prev.filter((item) => item.verifyRecordId !== id))
     }
 
     return (
@@ -278,35 +310,66 @@ function SignaturePad() {
             <div className="Add_list">
                 {record.map((item, index) => (
                     <div className="Add_item" key={index}>
-                        <div className="Add_item_text_box">
-                            <p>
-                                {index + 1}.{item.title}
-                            </p>
-                            <Button color="danger" size="mini" onClick={() => del(index)}>
-                                删除
-                            </Button>
+                        <div>
+                            <div className="Add_item_text_box">
+                                <p>
+                                    {index + 1}.{item.title}
+                                    <Tag color='#ffc107' style={{ marginLeft: '5px' }}>整改前</Tag>
+                                </p>
+                                <Button color="danger" size="mini" onClick={() => del(index)}>
+                                    删除
+                                </Button>
+                                {
+                                    !rectifyRecord.find(e => e.verifyRecordId === item.id) && item.id ? <Button style={{ marginLeft: '5px' }} color="warning" size="mini" onClick={() => {
+                                        reset()
+                                        setVisible(true)
+                                        setVerifyRecordId(item.id)
+                                    }}>
+                                        整改
+                                    </Button> : null
+                                }
+
+                            </div>
+                            <Space wrap>
+                                {item.imageList.map((e, i) => (
+                                    <Image width={110} fit="cover" src={e} key={i} />
+                                ))}
+                            </Space>
                         </div>
-                        <Space wrap>
-                            {item.imageList.map((e, i) => (
-                                <Image width={110} fit="cover" src={e} key={i} />
-                            ))}
-                        </Space>
+                        {
+                            rectifyRecord.find(e => e.verifyRecordId === item.id) ? <div>
+                                <div className="Add_item_text_box">
+                                    <p>{rectifyRecord.find(e => e.verifyRecordId === item.id).title}<Tag color='green' style={{ marginLeft: '5px' }}>整改后</Tag>
+                                    </p>
+                                    <Button color="danger" size="mini" onClick={() => del2(rectifyRecord.find(e => e.verifyRecordId === item.id).verifyRecordId)}>
+                                        删除
+                                    </Button>
+                                </div>
+                                <Space wrap>
+                                    {rectifyRecord.find(e => e.verifyRecordId === item.id).imageList.map((e, i) => (
+                                        <Image width={110} fit="cover" src={e} key={i} />
+                                    ))}
+                                </Space>
+                            </div> : null
+                        }
+
                     </div>
                 ))}
             </div>
+
             <div className="Add_btn">
                 <Button color="primary" onClick={submit}>
                     保存
                 </Button>
-                { status === "IN_RECTIFY" ? <Button
+                {status === "IN_RECTIFY" ? <Button
                     color="warning"
                     onClick={() => {
                         reset()
                         setVisible(true)
                     }}
                 >
-                        添加图文描述
-                </Button> : null }
+                    添加图文描述
+                </Button> : null}
             </div>
             {/* 上传 */}
             <input type="file" style={{ display: 'none' }} ref={fileInputRef} onChange={handleFileChange} />

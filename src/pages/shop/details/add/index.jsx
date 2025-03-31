@@ -129,13 +129,14 @@ function SignaturePad() {
 
     // 提交
     const submit = () => {
+        setRecord((prev) => prev.map((item) => ({ ...item, status: status === 'PASS' })))
         checkSave({
             checkTime: parseInputDateTime(checkTime),
             checkTypeIds: typeIndex,
             inspectedSign: sign2,
             inspectorsSign: sign1,
             merchantId: shopId,
-            records: record,
+            records: status === 'PASS' ? [] : record.map((item) => ({ ...item, status: status === 'PASS' })),
             rectifyDay: status === 'IN_RECTIFY' ? 7 : 0,
             status
         }).then(({ success, info }) => {

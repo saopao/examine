@@ -405,7 +405,7 @@ const Meeting = () => {
                                       }
                                   >
                                       <div>
-                                          {level !== 3 && item.status !== 'HAVING_RECTIFY' ? (
+                                          {level !== 3 ? (
                                               <Button onClick={() => edit(item)} className="ShopDetails_item_btn" color="primary" size="mini">
                                                   编辑
                                               </Button>
@@ -471,7 +471,7 @@ const Meeting = () => {
                                                   item.records.map((ee, ii) => (
                                                       <div key={ii}>
                                                           <p className="ShopDetails_list_p" style={{ fontWeight: '400', marginBottom: '10px' }}>
-                                                              { !ee.status ? <Button color="warning" size="mini" style={{ marginRight: '10px' }} onClick={() => {
+                                                              { !item.rectifyRecords.find(e => e.verifyRecordId === ee.id) ? <Button color="warning" size="mini" style={{ marginRight: '10px' }} onClick={() => {
                                                                 setViolationsIds([item.id, ee.id])
                                                                 setVisible1(true)
                                                             }}>整改</Button> : null}
